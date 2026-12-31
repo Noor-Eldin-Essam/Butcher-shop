@@ -12,6 +12,8 @@ export type OrderItem = {
   /** In piasters, like every amount here */
   pricePerKg: number
   requestedGrams: number
+  /** Null until the shop weighs it. From then on it decides the price */
+  actualGrams: number | null
   lineTotal: number
 }
 
@@ -24,10 +26,15 @@ export type Order = {
   address: string
   notes: string | null
   paymentMethod: PaymentMethod
+  /** When the money arrived */
+  paidAt: string | null
   deliveryFee: number
   total: number
   items: OrderItem[]
 }
+
+/** `transfer` is where to send the money. It is there only while the shop is waiting for it. */
+export type OrderDetails = Order & { transfer: { account: string; name: string | null } | null }
 
 export type NewOrder = {
   requestId: string
@@ -46,7 +53,16 @@ export async function placeOrder(newOrder: NewOrder): Promise<Order> {
   return order
 }
 
-export async function getOrder(id: string, signal: AbortSignal): Promise<Order> {
-  const { order } = (await request(`/store/orders/${encodeURIComponent(id)}`, { signal })) as { order: Order }
+export async function getOrder(id: string, signal: AbortSignal): Promise<OrderDetails> {
+  const { order } = (await request(`/store/orders/${encodeURIComponent(id)}`, { signal })) as { order: OrderDetails }
   return order
+}
+
+/** One page of the customer's orders, newest first. */
+export async function getOrders(page: number, signal: AbortSignal) {
+  return (await request(`/store/orders?page=${page}`, { signal })) as { orders: Order[]; hasMore: boolean }
+}
+
+export async function cancelOrder(id: string): Promise<void> {
+  await request(`/store/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
 }

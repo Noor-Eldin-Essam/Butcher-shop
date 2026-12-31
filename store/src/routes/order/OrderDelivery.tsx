@@ -25,7 +25,6 @@ export function OrderDelivery({ order }: { order: Order }) {
           </div>
         ))}
       </dl>
-      {order.paymentMethod === 'transfer' && <p>{texts.transferHint}</p>}
     </section>
   )
 }

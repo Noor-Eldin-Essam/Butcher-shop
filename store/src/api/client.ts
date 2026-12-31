@@ -16,6 +16,7 @@ const SERVER_CODES = [
   'insufficient_stock',
   'price_changed',
   'too_many_pending',
+  'order_changed',
 ] as const
 
 /** `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know. */

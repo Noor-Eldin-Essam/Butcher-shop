@@ -1,0 +1,15 @@
+.change {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.question {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

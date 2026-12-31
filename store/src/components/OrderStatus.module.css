@@ -1,0 +1,8 @@
+.status {
+  display: inline-block;
+  padding: var(--space-1) var(--space-4);
+  border-radius: 99rem;
+  background: var(--color-tile);
+  color: var(--color-enamel);
+  font-weight: 600;
+}

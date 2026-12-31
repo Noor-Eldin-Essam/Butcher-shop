@@ -1,0 +1,26 @@
+.details,
+.details dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.amount {
+  font-size: var(--text-heading);
+  white-space: nowrap;
+}
+
+.details dt,
+.note {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
+
+.details dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
