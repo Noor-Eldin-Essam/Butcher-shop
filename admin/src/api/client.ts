@@ -14,6 +14,7 @@ const SERVER_CODES = [
   'insufficient_stock',
   'list_changed',
   'invalid_image',
+  'too_many_images',
   'invalid_phone',
   'invalid_wallet_number',
   'settings_incomplete',
@@ -102,7 +103,7 @@ export type UploadOptions = { onProgress: (fraction: number) => void; signal: Ab
 export async function upload(path: string, file: File, { onProgress, signal }: UploadOptions): Promise<unknown> {
   const response = await new Promise<Response>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
-    xhr.open('PUT', `/api${path}`)
+    xhr.open('POST', `/api${path}`)
     xhr.setRequestHeader('Content-Type', file.type)
     xhr.upload.onprogress = ({ loaded, total }) => onProgress(loaded / total)
     xhr.onload = () => resolve(new Response(xhr.responseText, { status: xhr.status }))

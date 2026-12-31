@@ -1,0 +1,12 @@
+.full {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+/* All of it at once, and still room for the button on a phone */
+.full img {
+  max-inline-size: 100%;
+  max-block-size: 60dvh;
+  border-radius: var(--radius);
+}
