@@ -25,6 +25,10 @@ export type BusinessErrorCode =
   | 'product_unavailable'
   | 'price_changed'
   | 'too_many_pending'
+  | 'order_changed'
+  | 'order_paid'
+  | 'weights_missing'
+  | 'weight_needs_confirmation'
 
 /** A rule said no. middleware/errors.ts turns the code into an HTTP status, and the apps turn it into a message. */
 export class BusinessError extends Error {

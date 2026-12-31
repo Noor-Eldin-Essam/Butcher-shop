@@ -29,6 +29,10 @@ const STATUS: Record<BusinessErrorCode, number> = {
   product_unavailable: 409,
   price_changed: 409,
   too_many_pending: 409,
+  order_changed: 409,
+  order_paid: 409,
+  weights_missing: 409,
+  weight_needs_confirmation: 409,
 }
 
 /** The status Express gives a request it could not read, such as broken JSON or a body that is too large. */

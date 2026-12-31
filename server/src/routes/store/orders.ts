@@ -1,8 +1,7 @@
 import { Router } from 'express'
-import type { Response } from 'express'
-import { BusinessError } from '../../services/errors.ts'
 import { getCustomerOrder, PAYMENT_METHODS, placeOrder } from '../../services/orders.ts'
 import type { OrderRequest } from '../../services/orders.ts'
+import { getUserId } from '../currentUser.ts'
 import { getId, isId, isObject, parseOptionalText, sendInvalidRequest } from '../parse.ts'
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
@@ -33,13 +32,6 @@ function parseOrder(body: unknown): Omit<OrderRequest, 'userId'> | null {
   if (typeof contactName !== 'string' || typeof contactPhone !== 'string' || typeof expectedTotal !== 'number') return null
   if (address === undefined || notes === undefined) return null
   return { requestId, items, contactName, contactPhone, address: address ?? '', notes, paymentMethod, expectedTotal }
-}
-
-/** requireRole put the user there. */
-function getUserId(res: Response): number {
-  const { user } = res.locals
-  if (!user) throw new BusinessError('unauthenticated')
-  return user.id
 }
 
 export const orderRoutes = Router()
