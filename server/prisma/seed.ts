@@ -45,7 +45,15 @@ try {
       await tx.product.upsert({
         where: { categoryId_variantId: { categoryId, variantId } },
         update: {},
-        create: { categoryId, variantId, ...details },
+        create: {
+          categoryId,
+          variantId,
+          ...details,
+          // A movement of zero is not allowed, so a sold out product starts without one
+          ...(details.stockGrams > 0 && {
+            stockMovements: { create: { changeGrams: details.stockGrams, reason: 'purchase' } },
+          }),
+        },
       })
     }
   })

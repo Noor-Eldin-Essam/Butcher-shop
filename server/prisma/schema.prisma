@@ -20,15 +20,16 @@ enum UserRole {
 
 /// The CHECK constraint that keeps email in lower case is written by hand in the migration.
 model User {
-  id           Int       @id @default(autoincrement())
-  name         String
-  email        String    @unique
-  phone        String?
-  passwordHash String    @map("password_hash")
-  role         UserRole  @default(customer)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  sessions     Session[]
+  id             Int             @id @default(autoincrement())
+  name           String
+  email          String          @unique
+  phone          String?
+  passwordHash   String          @map("password_hash")
+  role           UserRole        @default(customer)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions       Session[]
+  stockMovements StockMovement[]
 
   @@map("users")
 }
@@ -75,22 +76,53 @@ model Variant {
 /// One category and variant combination, with its own price and stock.
 /// The CHECK constraints on price_per_kg and stock_grams are written by hand in the migration.
 model Product {
-  id            Int      @id @default(autoincrement())
-  categoryId    Int      @map("category_id")
-  variantId     Int      @map("variant_id")
+  id             Int             @id @default(autoincrement())
+  categoryId     Int             @map("category_id")
+  variantId      Int             @map("variant_id")
   /// Smallest currency unit (piasters)
-  pricePerKg    Int      @map("price_per_kg")
-  stockGrams    Int      @default(0) @map("stock_grams")
-  descriptionAr String?  @map("description_ar")
-  descriptionEn String?  @map("description_en")
-  imageUrl      String?  @map("image_url")
-  isActive      Boolean  @default(true) @map("is_active")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  variant       Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  pricePerKg     Int             @map("price_per_kg")
+  stockGrams     Int             @default(0) @map("stock_grams")
+  descriptionAr  String?         @map("description_ar")
+  descriptionEn  String?         @map("description_en")
+  imageUrl       String?         @map("image_url")
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variant        Variant         @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  stockMovements StockMovement[]
 
   @@unique([categoryId, variantId])
   @@index([variantId])
   @@map("products")
+}
+
+enum StockReason {
+  purchase
+  sale
+  cancellation
+  waste
+  adjustment
+
+  @@map("stock_reason")
+}
+
+/// One change to a product's stock. Rows are added in the same transaction as the change, and never edited.
+/// The CHECK constraint that refuses a change of zero is written by hand in the migration.
+model StockMovement {
+  id          Int         @id @default(autoincrement())
+  productId   Int         @map("product_id")
+  /// Who made the change, or null when it was the system
+  userId      Int?        @map("user_id")
+  /// Plus in, minus out
+  changeGrams Int         @map("change_grams")
+  reason      StockReason
+  note        String?
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  product     Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([productId, id])
+  @@index([userId])
+  @@map("stock_movements")
 }

@@ -7,6 +7,14 @@ const STATUS: Record<BusinessErrorCode, number> = {
   unauthenticated: 401,
   forbidden: 403,
   too_many_attempts: 429,
+  not_found: 404,
+  invalid_name: 400,
+  invalid_price: 400,
+  invalid_weight: 400,
+  name_taken: 409,
+  product_exists: 409,
+  insufficient_stock: 409,
+  list_changed: 409,
 }
 
 /** The status Express gives a request it could not read, such as broken JSON or a body that is too large. */
