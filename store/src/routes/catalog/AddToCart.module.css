@@ -1,0 +1,14 @@
+.add {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.estimate {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
+
+.estimate strong {
+  color: var(--color-ink);
+  font-size: var(--text-body);
+}

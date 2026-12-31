@@ -1,8 +1,8 @@
 import { useActionData } from 'react-router'
+import { Checkbox } from '../../components/Checkbox.tsx'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
 import type { editProductAction } from './actions.ts'
-import styles from './EditProductDialog.module.css'
 import { ProductDetailsFields } from './ProductDetailsFields.tsx'
 import { getProductName } from './productName.ts'
 import { useCloseDialog, useProduct } from './useProduct.ts'
@@ -16,10 +16,7 @@ export function EditProductDialog() {
     <Dialog title={`تعديل ${getProductName(product)}`} onClose={close}>
       <DialogForm error={result?.error} submitLabel="احفظ التعديل" onCancel={close}>
         <ProductDetailsFields initial={product} />
-        <label className={styles.visible}>
-          <input type="checkbox" name="isActive" defaultChecked={product.isActive} />
-          ظاهر في المتجر
-        </label>
+        <Checkbox name="isActive" label="ظاهر في المتجر" defaultChecked={product.isActive} />
       </DialogForm>
     </Dialog>
   )

@@ -1,0 +1,20 @@
+.form {
+  display: grid;
+  align-items: start;
+  gap: var(--space-6);
+  margin-block-start: var(--space-6);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+@media (min-width: 52rem) {
+  .form {
+    grid-template-columns: 3fr 2fr;
+  }
+}

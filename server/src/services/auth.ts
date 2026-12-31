@@ -4,6 +4,7 @@ import { DuplicateRowError } from '../repositories/errors.ts'
 import { createUser, findUserWithPassword } from '../repositories/users.ts'
 import { normalizeEmail } from './email.ts'
 import { BusinessError } from './errors.ts'
+import { cleanName } from './names.ts'
 import { hashPassword, isPasswordTooLong, verifyPassword } from './passwords.ts'
 import { normalizePhone } from './phone.ts'
 
@@ -13,12 +14,12 @@ const MIN_PASSWORD_LENGTH = 8
 
 export type App = 'store' | 'admin'
 export type Role = 'customer' | 'admin'
-export type CurrentUser = { id: number; name: string; email: string; role: Role }
+export type CurrentUser = { id: number; name: string; email: string; phone: string | null; role: Role }
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 /** Picks what may leave the server, so new columns stay private until they are added here. */
-const toCurrentUser = ({ id, name, email, role }: CurrentUser): CurrentUser => ({ id, name, email, role })
+const toCurrentUser = ({ id, name, email, phone, role }: CurrentUser): CurrentUser => ({ id, name, email, phone, role })
 
 /** Returns the token for the user's cookie. */
 async function startSession(userId: number): Promise<string> {
@@ -40,10 +41,9 @@ export async function logIn(input: { email: string; password: string; app: App }
 
 /** Makes a customer account, never any other role, and logs it in. */
 export async function register(input: { name: string; email: string; phone: string; password: string }) {
-  const name = input.name.trim().replace(/\s+/g, ' ')
+  const name = cleanName(input.name, MAX_NAME_LENGTH)
   const email = normalizeEmail(input.email)
   const phone = normalizePhone(input.phone)
-  if (name === '' || name.length > MAX_NAME_LENGTH || /\p{Cc}/u.test(name)) throw new BusinessError('invalid_name')
   if (email === null) throw new BusinessError('invalid_email')
   if (phone === null) throw new BusinessError('invalid_phone')
   if (input.password.length < MIN_PASSWORD_LENGTH || isPasswordTooLong(input.password)) {

@@ -29,6 +29,7 @@ model User {
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions       Session[]
+  orders         Order[]
   stockMovements StockMovement[]
 
   @@map("users")
@@ -90,6 +91,7 @@ model Product {
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   variant        Variant         @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  orderItems     OrderItem[]
   stockMovements StockMovement[]
 
   @@unique([categoryId, variantId])
@@ -112,6 +114,8 @@ enum StockReason {
 model StockMovement {
   id          Int         @id @default(autoincrement())
   productId   Int         @map("product_id")
+  /// The order that caused it, for sale and cancellation
+  orderId     Int?        @map("order_id")
   /// Who made the change, or null when it was the system
   userId      Int?        @map("user_id")
   /// Plus in, minus out
@@ -120,9 +124,100 @@ model StockMovement {
   note        String?
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   product     Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order       Order?      @relation(fields: [orderId], references: [id], onDelete: Restrict)
   user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
 
+  @@index([orderId])
   @@index([productId, id])
   @@index([userId])
   @@map("stock_movements")
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  preparing
+  out_for_delivery
+  delivered
+  cancelled
+
+  @@map("order_status")
+}
+
+enum PaymentMethod {
+  cash
+  transfer
+
+  @@map("payment_method")
+}
+
+/// Everything about delivery and payment is a copy from when it was placed, so later changes leave it as it was.
+/// The CHECK constraints on amounts are written by hand in the migration, here and in OrderItem.
+model Order {
+  id             Int             @id @default(autoincrement())
+  userId         Int             @map("user_id")
+  /// Made by the browser for each attempt, so sending the same attempt twice makes one order
+  requestId      String          @map("request_id") @db.Uuid
+  status         OrderStatus     @default(pending)
+  contactName    String          @map("contact_name")
+  contactPhone   String          @map("contact_phone")
+  address        String
+  notes          String?
+  paymentMethod  PaymentMethod   @map("payment_method")
+  /// Null until paid
+  paidAt         DateTime?       @map("paid_at") @db.Timestamptz(3)
+  /// Smallest currency unit (piasters)
+  deliveryFee    Int             @map("delivery_fee")
+  /// Items and delivery
+  total          Int
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items          OrderItem[]
+  stockMovements StockMovement[]
+
+  @@unique([userId, requestId])
+  @@index([userId, id])
+  @@index([status, id])
+  @@map("orders")
+}
+
+/// The names and the price are copies from when the order was placed.
+model OrderItem {
+  id             Int     @id @default(autoincrement())
+  orderId        Int     @map("order_id")
+  productId      Int     @map("product_id")
+  categoryNameAr String  @map("category_name_ar")
+  categoryNameEn String  @map("category_name_en")
+  variantNameAr  String  @map("variant_name_ar")
+  variantNameEn  String  @map("variant_name_en")
+  pricePerKg     Int     @map("price_per_kg")
+  requestedGrams Int     @map("requested_grams")
+  /// Null until the meat is cut and weighed
+  actualGrams    Int?    @map("actual_grams")
+  /// For the actual weight once it is known, and for the requested one before
+  lineTotal      Int     @map("line_total")
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+/// One row, which the migration adds. Its CHECK constraints are written by hand there: the id is always 1,
+/// and orders are accepted only when there is a delivery fee and a phone number.
+model ShopSettings {
+  id              Int      @id @default(1)
+  acceptingOrders Boolean  @default(false) @map("accepting_orders")
+  /// Smallest currency unit (piasters). Null until the owner sets it
+  deliveryFee     Int?     @map("delivery_fee")
+  deliveryAreaAr  String?  @map("delivery_area_ar")
+  deliveryAreaEn  String?  @map("delivery_area_en")
+  contactPhone    String?  @map("contact_phone")
+  transferAccount String?  @map("transfer_account")
+  transferName    String?  @map("transfer_name")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("shop_settings")
 }

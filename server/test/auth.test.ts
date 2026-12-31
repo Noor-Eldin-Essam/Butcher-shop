@@ -46,7 +46,7 @@ test('admin logs in and stays logged in', async () => {
   const me = await get('/api/auth/me', cookieOf(response))
   assert.equal(me.status, 200)
   const { user } = (await me.json()) as { user: Record<string, unknown> }
-  assert.deepEqual(Object.keys(user).toSorted(), ['email', 'id', 'name', 'role'])
+  assert.deepEqual(Object.keys(user).toSorted(), ['email', 'id', 'name', 'phone', 'role'])
   assert.equal(user.role, 'admin')
 })
 

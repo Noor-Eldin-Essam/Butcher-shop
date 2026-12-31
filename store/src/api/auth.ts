@@ -1,6 +1,6 @@
 import { request } from './client.ts'
 
-export type User = { id: number; name: string; email: string; role: 'customer' | 'admin' }
+export type User = { id: number; name: string; email: string; phone: string | null; role: 'customer' | 'admin' }
 
 /** Null when nobody is logged in. */
 export async function getCurrentUser(signal: AbortSignal): Promise<User | null> {

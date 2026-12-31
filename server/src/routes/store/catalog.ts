@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { getStoreCatalog } from '../services/catalog.ts'
+import { getStoreCatalog } from '../../services/catalog.ts'
 
 export const catalogRoutes = Router()
 

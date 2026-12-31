@@ -41,7 +41,9 @@
 }
 
 .price {
+  display: grid;
   grid-row: 3;
+  gap: var(--space-3);
   align-self: end;
 }
 

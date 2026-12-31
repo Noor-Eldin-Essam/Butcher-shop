@@ -17,6 +17,8 @@ function getHiddenBy(product: ProductRow): 'product' | 'category' | 'variant' | 
   return null
 }
 
+export const isProductVisible = (product: ProductRow) => getHiddenBy(product) === null
+
 const toAdminProduct = (product: ProductRow) => ({
   id: product.id,
   category: { id: product.category.id, nameAr: product.category.nameAr },

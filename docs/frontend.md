@@ -9,6 +9,7 @@
 | `src/router.tsx` | كل الـ routes بـ React Router |
 | `src/routes/<اسم>/` | الـ container بتاع الصفحة: بيجيب البيانات (بـ `loader` من React Router في ملف `loader.ts`)، وعنده الـ state، وبيركّب الـ components. الـ components اللي بتخص الصفحة دي بس بتعيش جنبه |
 | `src/components/` | components بتتستخدم في أكتر من صفحة. بتاخد props وبتبلّغ بـ events، وما بتكلّمش الـ API |
+| `src/cart/` (المتجر) | قواعد السلة وحفظها في المتصفح، من غير React |
 | `src/hooks/` | منطق state مشترك بين أكتر من component |
 | `src/i18n/` | نصوص الواجهة. المتجر بلغتين، وأي نص ناقص في لغة بيوقف الـ build |
 | `src/api/` | المكان الوحيد اللي بيكلّم السيرفر، بأنواع واضحة للطلب والرد |

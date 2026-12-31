@@ -38,15 +38,18 @@
   gap: var(--space-2);
 }
 
-/* The name is a line of its own over the buttons on a phone, and beside them when there is room */
+/* A line of its own over the buttons on a phone, and beside them when there is room */
 .account {
-  display: contents;
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  justify-content: end;
+  gap: var(--space-3);
+  min-inline-size: 0;
 }
 
 .greeting {
   display: flex;
-  flex-basis: 100%;
-  justify-content: end;
   gap: 0.3em;
   min-inline-size: 0;
   color: var(--color-enamel);
@@ -59,7 +62,8 @@
   text-overflow: ellipsis;
 }
 
-.button {
+.button,
+.accountButton {
   display: grid;
   place-items: center;
   min-block-size: 2.75rem;
@@ -74,8 +78,36 @@
   text-decoration: none;
 }
 
-.button:hover {
+.button:hover,
+.accountButton:hover {
   background: var(--color-tile-dark);
+}
+
+.accountButton {
+  flex: none;
+  min-block-size: 2.25rem;
+  padding-inline: var(--space-1);
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* Only the look is short: screen readers read the full name of the language */
+.fullName {
+  position: absolute;
+  overflow: hidden;
+  inline-size: 1px;
+  block-size: 1px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.count {
+  margin-inline-start: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: 99rem;
+  background: var(--color-enamel);
+  color: var(--color-tile);
 }
 
 @media (min-width: 52rem) {
@@ -87,8 +119,29 @@
     padding-block: var(--space-8);
   }
 
-  .greeting {
+  .account {
     flex-basis: auto;
+  }
+
+  .greeting {
     max-inline-size: 18rem;
+  }
+
+  .accountButton {
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border-color: var(--color-steel-light);
+    text-decoration: none;
+  }
+
+  .fullName {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+
+  .shortName {
+    display: none;
   }
 }

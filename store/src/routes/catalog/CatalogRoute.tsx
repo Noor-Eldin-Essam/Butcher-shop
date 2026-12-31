@@ -1,5 +1,6 @@
 import { useLoaderData, useSearchParams } from 'react-router'
 import { Button } from '../../components/Button.tsx'
+import { ClosedNotice } from '../../components/ClosedNotice.tsx'
 import { Message } from '../../components/Message.tsx'
 import { useLanguage } from '../../hooks/useLanguage.ts'
 import { CatalogFilters } from './CatalogFilters.tsx'
@@ -10,7 +11,7 @@ import type { catalogLoader } from './loader.ts'
 import { ProductGrid } from './ProductGrid.tsx'
 
 export function CatalogRoute() {
-  const catalog = useLoaderData<typeof catalogLoader>()
+  const { catalog, settings } = useLoaderData<typeof catalogLoader>()
   const [searchParams, setSearchParams] = useSearchParams()
   const { texts } = useLanguage()
   const filters = readFilters(searchParams)
@@ -30,14 +31,16 @@ export function CatalogRoute() {
 
   return (
     <>
-      <CatalogIntro />
+      <CatalogIntro>
+        {!settings.acceptingOrders && <ClosedNotice contactPhone={settings.contactPhone} />}
+      </CatalogIntro>
       <CatalogFilters catalog={catalog} filters={filters} shownCount={shown.length} onChange={changeFilters} />
       {shown.length === 0 ? (
         <Message heading="h2" title={texts.noResultsTitle} text={texts.noResultsText}>
           <Button onClick={() => changeFilters({ category: null, variant: null })}>{texts.clearFilters}</Button>
         </Message>
       ) : (
-        <ProductGrid products={shown} catalog={catalog} />
+        <ProductGrid products={shown} catalog={catalog} canOrder={settings.acceptingOrders} />
       )}
     </>
   )

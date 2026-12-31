@@ -1,6 +1,6 @@
 # الداتابيز
 
-PostgreSQL 19. جداول `users` و`sessions` و`categories` و`variants` و`products` و`stock_movements` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
+PostgreSQL 19. كل الجداول دي موجودة في الداتابيز.
 
 ## الرسمة (ERD)
 
@@ -111,7 +111,7 @@ erDiagram
   shop_settings {
     int id PK "always 1"
     boolean accepting_orders "false by default"
-    int delivery_fee "smallest currency unit"
+    int delivery_fee "smallest currency unit, null until set"
     text delivery_area_ar
     text delivery_area_en
     text contact_phone

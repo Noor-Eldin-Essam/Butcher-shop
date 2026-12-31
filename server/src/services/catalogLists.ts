@@ -1,16 +1,10 @@
 import { DuplicateRowError, MissingRowError } from '../repositories/errors.ts'
 import type { ListItem, ListItemChanges, ListRepository } from '../repositories/listRepository.ts'
 import { BusinessError } from './errors.ts'
+import { cleanName } from './names.ts'
 import { createSlug } from './slug.ts'
 
 const MAX_NAME_LENGTH = 40
-
-function cleanName(value: string): string {
-  const name = value.trim().replace(/\s+/g, ' ')
-  if (name === '' || name.length > MAX_NAME_LENGTH || /\p{Cc}/u.test(name)) throw new BusinessError('invalid_name')
-  return name
-}
-
 
 const toBusinessError = (error: unknown) => {
   if (error instanceof DuplicateRowError) return new BusinessError('name_taken')
@@ -33,8 +27,8 @@ export function createCatalogListService(repository: ListRepository) {
     getAll: (): Promise<ListItem[]> => repository.findAll(),
 
     async add(input: { nameAr: string; nameEn: string }): Promise<ListItem> {
-      const nameAr = cleanName(input.nameAr)
-      const nameEn = cleanName(input.nameEn)
+      const nameAr = cleanName(input.nameAr, MAX_NAME_LENGTH)
+      const nameEn = cleanName(input.nameEn, MAX_NAME_LENGTH)
       const slug = await getFreeSlug(nameEn)
       try {
         return await repository.create({ nameAr, nameEn, slug })
@@ -46,9 +40,9 @@ export function createCatalogListService(repository: ListRepository) {
     /** The slug stays as it was, because it is part of links to the store. */
     async change(id: number, input: ListItemChanges): Promise<ListItem> {
       const changes = { ...input }
-      if (input.nameAr !== undefined) changes.nameAr = cleanName(input.nameAr)
+      if (input.nameAr !== undefined) changes.nameAr = cleanName(input.nameAr, MAX_NAME_LENGTH)
       if (input.nameEn !== undefined) {
-        changes.nameEn = cleanName(input.nameEn)
+        changes.nameEn = cleanName(input.nameEn, MAX_NAME_LENGTH)
         await getFreeSlug(changes.nameEn, id)
       }
       try {

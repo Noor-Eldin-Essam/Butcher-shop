@@ -25,6 +25,9 @@ import { NewProductDialog } from './routes/products/NewProductDialog.tsx'
 import { ProductsRoute } from './routes/products/ProductsRoute.tsx'
 import { StockDialog } from './routes/products/StockDialog.tsx'
 import { PRODUCTS_ROUTE } from './routes/products/useProduct.ts'
+import { saveSettingsAction } from './routes/settings/action.ts'
+import { settingsLoader } from './routes/settings/loader.ts'
+import { SettingsRoute } from './routes/settings/SettingsRoute.tsx'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginRoute />, action: loginAction },
@@ -72,6 +75,7 @@ export const router = createBrowserRouter([
             loader: customersLoader,
             children: [{ path: ':id/reset-password', element: <ResetPasswordDialog />, action: resetPasswordAction }],
           },
+          { path: 'settings', element: <SettingsRoute />, loader: settingsLoader, action: saveSettingsAction },
           { path: '*', element: <NotFoundRoute /> },
         ],
       },

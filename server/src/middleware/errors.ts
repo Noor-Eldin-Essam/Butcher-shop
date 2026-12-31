@@ -20,6 +20,15 @@ const STATUS: Record<BusinessErrorCode, number> = {
   invalid_phone: 400,
   invalid_password: 400,
   email_taken: 409,
+  settings_incomplete: 409,
+  invalid_address: 400,
+  empty_order: 400,
+  too_many_items: 400,
+  orders_closed: 409,
+  payment_unavailable: 409,
+  product_unavailable: 409,
+  price_changed: 409,
+  too_many_pending: 409,
 }
 
 /** The status Express gives a request it could not read, such as broken JSON or a body that is too large. */
@@ -35,7 +44,7 @@ export const handleErrors: ErrorRequestHandler = (error: unknown, _req, res, nex
     return
   }
   if (error instanceof BusinessError) {
-    res.status(STATUS[error.code]).json({ error: error.code })
+    res.status(STATUS[error.code]).json({ ...error.details, error: error.code })
     return
   }
   const clientErrorStatus = getClientErrorStatus(error)

@@ -14,11 +14,14 @@ const SERVER_CODES = [
   'insufficient_stock',
   'list_changed',
   'invalid_image',
+  'invalid_phone',
+  'settings_incomplete',
 ] as const
 
 /**
  * `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know.
  * `stock_unconfirmed`: the server did not answer, so a stock entry may or may not be saved.
+ * `invalid_delivery_fee`: the server's `invalid_price`, on the settings page.
  * `image_too_large`: a file over the limit, which nginx refuses before the server sees it.
  */
 export type ApiErrorCode =
@@ -26,6 +29,7 @@ export type ApiErrorCode =
   | 'unavailable'
   | 'unexpected'
   | 'stock_unconfirmed'
+  | 'invalid_delivery_fee'
   | 'image_too_large'
 
 export class ApiError extends Error {

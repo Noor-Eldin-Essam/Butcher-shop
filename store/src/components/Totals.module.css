@@ -1,0 +1,24 @@
+.totals {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.totals dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.totals > .total {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 2px solid var(--color-tile);
+  font-size: var(--text-heading);
+  font-weight: 700;
+}

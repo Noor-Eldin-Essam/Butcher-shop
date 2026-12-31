@@ -1,0 +1,19 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.note {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}

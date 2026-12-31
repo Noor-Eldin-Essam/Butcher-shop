@@ -1,0 +1,27 @@
+.lines {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.lines strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.weight {
+  color: var(--color-steel);
+  white-space: nowrap;
+}
+
+.price {
+  white-space: nowrap;
+}

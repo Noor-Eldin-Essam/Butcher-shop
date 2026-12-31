@@ -15,3 +15,15 @@ export function formatPrice(piasters: number, language: Language): string {
 }
 
 export const formatCount = (count: number, language: Language) => new Intl.NumberFormat(LOCALES[language]).format(count)
+
+const KILO: Record<Language, string> = { ar: 'كيلو', en: 'kg' }
+
+/** 1250 grams is 1.25 kilos. */
+export const formatWeight = (grams: number, language: Language) =>
+  `${new Intl.NumberFormat(LOCALES[language], { maximumFractionDigits: 3 }).format(grams / 1000)} ${KILO[language]}`
+
+/** In the shop's time, wherever the customer is. */
+export const formatDateTime = (date: string, language: Language) =>
+  new Intl.DateTimeFormat(LOCALES[language], { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' }).format(
+    new Date(date),
+  )

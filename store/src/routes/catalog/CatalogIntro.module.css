@@ -1,4 +1,6 @@
 .intro {
+  display: grid;
+  gap: var(--space-2);
   margin-block-end: var(--space-6);
 }
 
@@ -6,6 +8,6 @@
   font-size: clamp(1.75rem, 6vw, 2.5rem);
 }
 
-.intro p {
+.intro > p {
   color: var(--color-steel);
 }
