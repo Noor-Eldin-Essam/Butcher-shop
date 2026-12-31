@@ -1,7 +1,7 @@
-import { useLanguage } from '../../hooks/useLanguage.ts'
-import styles from './CatalogLoading.module.css'
+import { useLanguage } from '../hooks/useLanguage.ts'
+import styles from './Loading.module.css'
 
-export function CatalogLoading() {
+export function Loading() {
   const { texts } = useLanguage()
 
   return (

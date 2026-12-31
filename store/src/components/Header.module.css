@@ -26,9 +26,40 @@
   font-size: clamp(2.75rem, 9vw, 4.5rem);
   line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.language {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  min-inline-size: 0;
+  gap: var(--space-2);
+}
+
+/* The name is a line of its own over the buttons on a phone, and beside them when there is room */
+.account {
+  display: contents;
+}
+
+.greeting {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: end;
+  gap: 0.3em;
+  min-inline-size: 0;
+  color: var(--color-enamel);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.greeting bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.button {
   display: grid;
   place-items: center;
   min-block-size: 2.75rem;
@@ -37,11 +68,13 @@
   border-radius: var(--radius);
   background: var(--color-tile);
   color: var(--color-enamel);
+  font-size: inherit;
   font-weight: 600;
+  cursor: pointer;
   text-decoration: none;
 }
 
-.language:hover {
+.button:hover {
   background: var(--color-tile-dark);
 }
 
@@ -52,5 +85,10 @@
 
   .content {
     padding-block: var(--space-8);
+  }
+
+  .greeting {
+    flex-basis: auto;
+    max-inline-size: 18rem;
   }
 }

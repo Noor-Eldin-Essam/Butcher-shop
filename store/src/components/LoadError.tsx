@@ -1,9 +1,10 @@
 import { useRevalidator } from 'react-router'
-import { Button } from '../../components/Button.tsx'
-import { Message } from '../../components/Message.tsx'
-import { useLanguage } from '../../hooks/useLanguage.ts'
+import { useLanguage } from '../hooks/useLanguage.ts'
+import { Button } from './Button.tsx'
+import { Message } from './Message.tsx'
 
-export function CatalogError() {
+/** What a route shows when it could not load, with a way to try again. */
+export function LoadError() {
   const { texts } = useLanguage()
   const { state, revalidate } = useRevalidator()
   const isLoading = state === 'loading'

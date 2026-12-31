@@ -1,0 +1,30 @@
+import { Form, Link } from 'react-router'
+import type { User } from '../api/auth.ts'
+import { useLanguage } from '../hooks/useLanguage.ts'
+import { useLoginPath } from '../hooks/useLoginPath.ts'
+import { localizePath } from '../i18n/language.ts'
+import styles from './Header.module.css'
+
+/** Log in, or who is logged in and the way out. */
+export function AccountMenu({ user }: { user: User | null }) {
+  const { language, texts } = useLanguage()
+  const loginPath = useLoginPath()
+
+  if (!user) {
+    return (
+      <Link className={styles.button} to={loginPath}>
+        {texts.logIn}
+      </Link>
+    )
+  }
+  return (
+    <Form method="post" action={localizePath('/logout', language)} className={styles.account}>
+      <span className={styles.greeting}>
+        {texts.loggedInAs} <bdi>{user.name}</bdi>
+      </span>
+      <button type="submit" className={styles.button}>
+        {texts.logOut}
+      </button>
+    </Form>
+  )
+}

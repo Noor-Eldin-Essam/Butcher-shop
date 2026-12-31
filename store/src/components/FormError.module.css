@@ -1,0 +1,11 @@
+/* Out of the layout while empty, so the form does not leave a gap for it */
+.alert:empty {
+  position: absolute;
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-stamp-tint);
+  color: var(--color-stamp-dark);
+}
