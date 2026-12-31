@@ -12,6 +12,7 @@
     "lint": "oxlint",
     "test": "node --test \"test/**/*.test.ts\"",
     "db:migrate": "prisma migrate dev",
+    "postdb:migrate": "prisma generate",
     "db:seed": "node prisma/seed.ts"
   },
   "dependencies": {
