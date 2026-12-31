@@ -90,14 +90,31 @@ export function recordActualWeights(id: number, userId: number, input: ActualWei
   })
 }
 
-/** The transfer arrived. Only after weighing, because until then nobody knows how much it should be. */
+/** The shop is waiting for a transfer. Only after weighing, because until then nobody knows how much it should be. */
+export function checkTransferDue(order: OrderRow): void {
+  const isDue = order.paymentMethod !== 'cash' && order.status !== 'cancelled' && !order.paidAt
+  if (!isDue) throw new BusinessError('order_changed')
+  if (!isWeighed(order)) throw new BusinessError('weights_missing')
+}
+
+/** The transfer arrived. Only the shop's own account can tell, so a receipt never does this by itself. */
 export function markPaid(id: number, userId: number): Promise<OrderRow> {
   return change(id, userId, ({ order }) => {
-    const canBePaid = order.paymentMethod === 'transfer' && order.status !== 'cancelled' && !order.paidAt
-    if (!canBePaid) throw new BusinessError('order_changed')
-    if (!isWeighed(order)) throw new BusinessError('weights_missing')
+    checkTransferDue(order)
     return { paidAt: new Date() }
   })
+}
+
+/** Returns the file of the receipt that this one takes the place of, if there was one. */
+export async function attachReceipt(id: number, userId: number, receiptFile: string): Promise<string | null> {
+  let oldFile: string | null = null
+  await change(id, userId, ({ order }) => {
+    if (order.userId !== userId) throw new BusinessError('not_found')
+    checkTransferDue(order)
+    oldFile = order.receiptFile
+    return { receiptFile, receiptAt: new Date() }
+  })
+  return oldFile
 }
 
 /** Everything the order took goes back into the stock. If some of it is spoiled, the admin records that as waste. */

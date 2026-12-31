@@ -14,6 +14,7 @@ export type BusinessErrorCode =
   | 'invalid_image'
   | 'invalid_email'
   | 'invalid_phone'
+  | 'invalid_wallet_number'
   | 'invalid_password'
   | 'email_taken'
   | 'settings_incomplete'

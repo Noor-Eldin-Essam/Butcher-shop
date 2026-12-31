@@ -3,11 +3,13 @@ import {
   cancelCustomerOrder,
   getCustomerOrder,
   getCustomerOrders,
-  PAYMENT_METHODS,
   placeOrder,
 } from '../../services/orders.ts'
 import type { OrderRequest } from '../../services/orders.ts'
+import { getOwnReceipt, setReceipt } from '../../services/receipts.ts'
+import { PAYMENT_METHODS } from '../../services/settings.ts'
 import { getUserId } from '../currentUser.ts'
+import { readImageFile, sendPrivateImage } from '../imageFile.ts'
 import { getId, isId, isObject, parseOptionalText, parsePage, sendInvalidRequest } from '../parse.ts'
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
@@ -56,6 +58,18 @@ orderRoutes.get('/', async (req, res) => {
 
 orderRoutes.post('/:id/cancel', async (req, res) => {
   res.json({ order: await cancelCustomerOrder(getId(req), getUserId(res)) })
+})
+
+orderRoutes.put('/:id/receipt', readImageFile, async (req, res) => {
+  const [id, userId] = [getId(req), getUserId(res)]
+  const file: unknown = req.body
+  if (!Buffer.isBuffer(file)) return sendInvalidRequest(res)
+  await setReceipt(id, userId, file)
+  res.json({ order: await getCustomerOrder(id, userId) })
+})
+
+orderRoutes.get('/:id/receipt', async (req, res) => {
+  sendPrivateImage(res, await getOwnReceipt(getId(req), getUserId(res)))
 })
 
 orderRoutes.get('/:id', async (req, res) => {

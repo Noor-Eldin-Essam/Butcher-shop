@@ -1,13 +1,26 @@
 import { findSettings, updateSettings } from '../repositories/settings.ts'
 import type { Settings } from '../repositories/settings.ts'
 import { BusinessError } from './errors.ts'
-import { normalizeShopPhone } from './phone.ts'
+import { normalizePhone, normalizeShopPhone } from './phone.ts'
 
 // 1,000 EGP. Stops a slip of the finger, and keeps order totals within the column's range
 const MAX_DELIVERY_FEE = 100_000
 
-/** Transfer is offered only when there is somewhere to send the money. */
-export const canPayByTransfer = (settings: Settings) => settings.transferAccount !== null
+export const PAYMENT_METHODS = ['cash', 'instapay', 'wallet'] as const
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
+
+/** Where to send the money when it is paid this way. Null for cash, and when the shop has no such account. */
+function getTransferAccount(settings: Settings, method: PaymentMethod) {
+  if (method === 'instapay' && settings.instapayAccount) {
+    return { account: settings.instapayAccount, name: settings.instapayName }
+  }
+  if (method === 'wallet' && settings.walletNumber) return { account: settings.walletNumber, name: settings.walletName }
+  return null
+}
+
+/** Cash always, and a transfer only when there is somewhere to send the money. */
+export const isPaymentAvailable = (settings: Settings, method: PaymentMethod) =>
+  method === 'cash' || getTransferAccount(settings, method) !== null
 
 export const getShopSettings = (): Promise<Settings> => findSettings()
 
@@ -19,19 +32,19 @@ export async function changeShopSettings(input: Settings): Promise<Settings> {
   }
   const contactPhone = input.contactPhone === null ? null : normalizeShopPhone(input.contactPhone)
   if (input.contactPhone !== null && contactPhone === null) throw new BusinessError('invalid_phone')
+  // Customers send money to it, so it has to be a number that can have a wallet
+  const walletNumber = input.walletNumber === null ? null : normalizePhone(input.walletNumber)
+  if (input.walletNumber !== null && walletNumber === null) throw new BusinessError('invalid_wallet_number')
   if (input.acceptingOrders && (deliveryFee === null || contactPhone === null)) {
     throw new BusinessError('settings_incomplete')
   }
-  return updateSettings({ ...input, contactPhone })
+  return updateSettings({ ...input, contactPhone, walletNumber })
 }
 
-/** Where to send the money. Null when the shop has stopped taking transfers. */
-export async function getTransferDetails() {
-  const { transferAccount, transferName } = await findSettings()
-  return transferAccount === null ? null : { account: transferAccount, name: transferName }
-}
+/** Null when the shop has stopped taking this kind of transfer. */
+export const getTransferDetails = async (method: PaymentMethod) => getTransferAccount(await findSettings(), method)
 
-/** What customers need before they order. The transfer account is shown only on an order that is paid that way. */
+/** What customers need before they order. The accounts are shown only on an order that is paid that way. */
 export async function getStoreSettings() {
   const settings = await findSettings()
   const { acceptingOrders, deliveryFee, deliveryAreaAr, deliveryAreaEn, contactPhone } = settings
@@ -41,6 +54,6 @@ export async function getStoreSettings() {
     deliveryAreaAr,
     deliveryAreaEn,
     contactPhone,
-    canPayByTransfer: canPayByTransfer(settings),
+    paymentMethods: PAYMENT_METHODS.filter((method) => isPaymentAvailable(settings, method)),
   }
 }

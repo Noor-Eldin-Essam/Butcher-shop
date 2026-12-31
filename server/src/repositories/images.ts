@@ -1,13 +1,14 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 
 // In Docker this is a volume, so the images outlive the container
 const directory = process.env.UPLOADS_DIR ?? 'uploads'
 
-/** Names come from services/productImages.ts, never from a request: nothing here checks them. */
+/** Names are made in services, never in a request: nothing here checks them. They may have a folder in them. */
 export async function saveImage(name: string, content: Buffer): Promise<void> {
-  await mkdir(directory, { recursive: true })
-  await writeFile(join(directory, name), content, { flag: 'wx' })
+  const path = join(directory, name)
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, content, { flag: 'wx' })
 }
 
 /** Null when there is no such image. */

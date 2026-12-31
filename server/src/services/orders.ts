@@ -7,7 +7,8 @@ import { cancelOwnOrder, isWeighed } from './orderChanges.ts'
 import { loadPage } from './pages.ts'
 import { getLineTotal, getOrderTotal } from './pricing.ts'
 import { isProductVisible } from './products.ts'
-import { canPayByTransfer, getTransferDetails } from './settings.ts'
+import { getTransferDetails, isPaymentAvailable } from './settings.ts'
+import type { PaymentMethod } from './settings.ts'
 import { MIN_ORDER_GRAMS } from './stock.ts'
 
 // Nobody pays before delivery, so these limits keep made-up orders from emptying the shop
@@ -17,8 +18,6 @@ const MAX_PENDING_ORDERS = 3
 const MAX_NAME_LENGTH = 80
 const MIN_ADDRESS_LENGTH = 10
 
-export const PAYMENT_METHODS = ['cash', 'transfer'] as const
-
 export type OrderRequest = {
   userId: number
   requestId: string
@@ -27,7 +26,7 @@ export type OrderRequest = {
   contactPhone: string
   address: string
   notes: string | null
-  paymentMethod: (typeof PAYMENT_METHODS)[number]
+  paymentMethod: PaymentMethod
   /** The total the customer saw. Only compared with ours, never used as a price */
   expectedTotal: number
 }
@@ -42,6 +41,7 @@ const toCustomerOrder = (order: OrderRow) => ({
   notes: order.notes,
   paymentMethod: order.paymentMethod,
   paidAt: order.paidAt,
+  receiptAt: order.receiptAt,
   deliveryFee: order.deliveryFee,
   total: order.total,
   items: order.items.map((item) => ({
@@ -74,9 +74,7 @@ function decideOrder(request: OrderRequest, delivery: Pick<NewOrder, 'contactNam
   return ({ settings, pendingCount, products }: OrderFacts): NewOrder => {
     const { deliveryFee } = settings
     if (!settings.acceptingOrders || deliveryFee === null) throw new BusinessError('orders_closed')
-    if (request.paymentMethod === 'transfer' && !canPayByTransfer(settings)) {
-      throw new BusinessError('payment_unavailable')
-    }
+    if (!isPaymentAvailable(settings, request.paymentMethod)) throw new BusinessError('payment_unavailable')
     if (pendingCount >= MAX_PENDING_ORDERS) throw new BusinessError('too_many_pending')
 
     const forSale = new Map(products.filter(isProductVisible).map((product) => [product.id, product]))
@@ -132,13 +130,13 @@ export async function getCustomerOrders(userId: number, page: number) {
 
 /** The amount is known only after weighing. A transfer made before that would be too much or too little. */
 const isTransferDue = (order: OrderRow) =>
-  order.paymentMethod === 'transfer' && order.status !== 'cancelled' && !order.paidAt && isWeighed(order)
+  order.paymentMethod !== 'cash' && order.status !== 'cancelled' && !order.paidAt && isWeighed(order)
 
 /** `transfer` is where to send the money, once it is time to. */
 export async function getCustomerOrder(id: number, userId: number) {
   const order = await findCustomerOrder(id, userId)
   if (!order) throw new BusinessError('not_found')
-  return { ...toCustomerOrder(order), transfer: isTransferDue(order) ? await getTransferDetails() : null }
+  return { ...toCustomerOrder(order), transfer: isTransferDue(order) ? await getTransferDetails(order.paymentMethod) : null }
 }
 
 export async function cancelCustomerOrder(id: number, userId: number): Promise<CustomerOrder> {

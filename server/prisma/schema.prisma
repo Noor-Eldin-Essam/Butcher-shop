@@ -146,7 +146,8 @@ enum OrderStatus {
 
 enum PaymentMethod {
   cash
-  transfer
+  instapay
+  wallet
 
   @@map("payment_method")
 }
@@ -166,6 +167,9 @@ model Order {
   paymentMethod  PaymentMethod   @map("payment_method")
   /// Null until paid
   paidAt         DateTime?       @map("paid_at") @db.Timestamptz(3)
+  /// The customer's picture of the transfer, in the uploads folder. A CHECK keeps it together with its time
+  receiptFile    String?         @map("receipt_file")
+  receiptAt      DateTime?       @map("receipt_at") @db.Timestamptz(3)
   /// Smallest currency unit (piasters)
   deliveryFee    Int             @map("delivery_fee")
   /// Items and delivery
@@ -215,8 +219,10 @@ model ShopSettings {
   deliveryAreaAr  String?  @map("delivery_area_ar")
   deliveryAreaEn  String?  @map("delivery_area_en")
   contactPhone    String?  @map("contact_phone")
-  transferAccount String?  @map("transfer_account")
-  transferName    String?  @map("transfer_name")
+  instapayAccount String?  @map("instapay_account")
+  instapayName    String?  @map("instapay_name")
+  walletNumber    String?  @map("wallet_number")
+  walletName      String?  @map("wallet_name")
   updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("shop_settings")

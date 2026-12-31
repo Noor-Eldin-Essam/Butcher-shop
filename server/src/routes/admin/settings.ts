@@ -7,8 +7,10 @@ const TEXT_LENGTHS = {
   deliveryAreaAr: 200,
   deliveryAreaEn: 200,
   contactPhone: 30,
-  transferAccount: 100,
-  transferName: 80,
+  instapayAccount: 100,
+  instapayName: 80,
+  walletNumber: 30,
+  walletName: 80,
 }
 
 /** All the settings, every time: a missing one is a mistake and not a wish to clear it. */
@@ -20,11 +22,16 @@ function parseSettings(body: unknown): Settings | null {
   const deliveryAreaAr = text('deliveryAreaAr')
   const deliveryAreaEn = text('deliveryAreaEn')
   const contactPhone = text('contactPhone')
-  const transferAccount = text('transferAccount')
-  const transferName = text('transferName')
+  const instapayAccount = text('instapayAccount')
+  const instapayName = text('instapayName')
+  const walletNumber = text('walletNumber')
+  const walletName = text('walletName')
   if (deliveryAreaAr === undefined || deliveryAreaEn === undefined || contactPhone === undefined) return null
-  if (transferAccount === undefined || transferName === undefined) return null
-  return { acceptingOrders, deliveryFee, deliveryAreaAr, deliveryAreaEn, contactPhone, transferAccount, transferName }
+  if (instapayAccount === undefined || instapayName === undefined) return null
+  if (walletNumber === undefined || walletName === undefined) return null
+  const delivery = { deliveryFee, deliveryAreaAr, deliveryAreaEn }
+  const accounts = { instapayAccount, instapayName, walletNumber, walletName }
+  return { acceptingOrders, contactPhone, ...delivery, ...accounts }
 }
 
 export const settingsRoutes = Router()

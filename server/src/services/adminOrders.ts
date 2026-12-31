@@ -1,16 +1,18 @@
-import { findOrder, findOrders, findPendingSummary } from '../repositories/orders.ts'
+import { findOrder, findOrders, findOrdersWithNewReceipt, findPendingSummary, findReceiptSummary } from '../repositories/orders.ts'
 import type { OrderRow } from '../repositories/orders.ts'
 import { BusinessError } from './errors.ts'
 import { cancelOrder, markPaid, moveOrder, recordActualWeights } from './orderChanges.ts'
-import type { ActualWeights, OrderStatus } from './orderChanges.ts'
+import type { ActualWeights } from './orderChanges.ts'
 import { loadPage } from './pages.ts'
+import type { Range } from './pages.ts'
 
 /** How the admin looks at orders: what waits for an answer, what is being worked on, and what is over. */
-const GROUPS: Record<string, OrderStatus[]> = {
-  new: ['pending'],
-  active: ['confirmed', 'preparing', 'out_for_delivery'],
-  delivered: ['delivered'],
-  cancelled: ['cancelled'],
+const GROUPS: Record<string, (range: Range) => ReturnType<typeof findOrders>> = {
+  new: (range) => findOrders(['pending'], range),
+  active: (range) => findOrders(['confirmed', 'preparing', 'out_for_delivery'], range),
+  receipts: findOrdersWithNewReceipt,
+  delivered: (range) => findOrders(['delivered'], range),
+  cancelled: (range) => findOrders(['cancelled'], range),
 }
 export const ORDER_GROUPS = Object.keys(GROUPS)
 
@@ -24,6 +26,7 @@ const toAdminOrder = (order: OrderRow) => ({
   notes: order.notes,
   paymentMethod: order.paymentMethod,
   paidAt: order.paidAt,
+  receiptAt: order.receiptAt,
   deliveryFee: order.deliveryFee,
   total: order.total,
   items: order.items.map((item) => ({
@@ -39,8 +42,7 @@ const toAdminOrder = (order: OrderRow) => ({
 
 /** `page` starts from 1. */
 export async function getOrderPage(group: string, page: number) {
-  const statuses = GROUPS[group] ?? []
-  const { rows, hasMore } = await loadPage(page, (range) => findOrders(statuses, range))
+  const { rows, hasMore } = await loadPage(page, GROUPS[group] ?? (() => Promise.resolve([])))
   return {
     hasMore,
     orders: rows.map((order) => ({
@@ -50,6 +52,7 @@ export async function getOrderPage(group: string, page: number) {
       contactName: order.contactName,
       paymentMethod: order.paymentMethod,
       paidAt: order.paidAt,
+      receiptAt: order.receiptAt,
       total: order.total,
       itemCount: order._count.items,
     })),
@@ -62,7 +65,11 @@ export async function getOrder(id: number) {
   return toAdminOrder(order)
 }
 
-export const getPendingSummary = () => findPendingSummary()
+/** What waits for the admin. It changes with every new order and every new receipt. */
+export async function getSummary() {
+  const [pending, receipts] = await Promise.all([findPendingSummary(), findReceiptSummary()])
+  return { pending, receipts }
+}
 
 type Move = Parameters<typeof moveOrder>[2]
 export const moveAdminOrder = async (id: number, userId: number, move: Move) =>
