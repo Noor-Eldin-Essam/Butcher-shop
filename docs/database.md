@@ -1,6 +1,6 @@
 # الداتابيز
 
-PostgreSQL 19. جداول `categories` و`variants` و`products` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
+PostgreSQL 19. جداول `users` و`sessions` و`categories` و`variants` و`products` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
 
 ## الرسمة (ERD)
 
@@ -20,7 +20,7 @@ erDiagram
     int id PK
     text name
     text email UK
-    text phone
+    text phone "nullable"
     text password_hash
     user_role role "customer | admin"
     timestamptz created_at

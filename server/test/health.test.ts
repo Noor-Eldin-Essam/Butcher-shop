@@ -1,16 +1,12 @@
 import assert from 'node:assert/strict'
-import { once } from 'node:events'
-import type { AddressInfo } from 'node:net'
-import { after, test } from 'node:test'
+import { test } from 'node:test'
 import { useTestDatabase } from './database.ts'
+import { startServer } from './server.ts'
 
 const database = await useTestDatabase()
 const { app } = await import('../src/app.ts')
 
-const server = app.listen(0, '127.0.0.1')
-await once(server, 'listening')
-after(() => server.close())
-const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/health`
+const url = `${await startServer(app)}/api/health`
 
 test('reports ok while the database answers', async () => {
   const response = await fetch(url)

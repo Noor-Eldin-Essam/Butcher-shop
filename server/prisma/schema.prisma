@@ -11,6 +11,41 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  customer
+  admin
+
+  @@map("user_role")
+}
+
+/// The CHECK constraint that keeps email in lower case is written by hand in the migration.
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String    @map("password_hash")
+  role         UserRole  @default(customer)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 of the token in the user's cookie. The token itself is never stored.
+  tokenHash String   @id @map("token_hash")
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
 /// Meat type, such as Angus or Wagyu
 model Category {
   id        Int       @id @default(autoincrement())

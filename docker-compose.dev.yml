@@ -34,6 +34,9 @@ services:
       PGUSER: butcher
       PGPASSWORD: butcher
       PGDATABASE: butcher_shop
+      # Login for the local admin app only
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: local-admin-password
     volumes:
       - ./server:/app
       - /app/node_modules
