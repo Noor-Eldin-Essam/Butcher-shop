@@ -91,13 +91,17 @@ export function findCustomerOrder(id: number, userId: number) {
   return prisma.order.findUnique({ where: { id, userId }, include: itemsInOrder })
 }
 
+/** One page of a customer's orders, newest first. */
+export function findCustomerOrders(userId: number, range: { skip: number; take: number }) {
+  return prisma.order.findMany({ where: { userId }, orderBy: { id: 'desc' }, ...range, include: itemsInOrder })
+}
+
 /** One page of orders in any of these states, newest first. */
-export function findOrders(filter: { statuses: OrderStatus[]; skip: number; take: number }) {
+export function findOrders(statuses: OrderStatus[], range: { skip: number; take: number }) {
   return prisma.order.findMany({
-    where: { status: { in: filter.statuses } },
+    where: { status: { in: statuses } },
     orderBy: { id: 'desc' },
-    skip: filter.skip,
-    take: filter.take,
+    ...range,
     include: { _count: { select: { items: true } } },
   })
 }

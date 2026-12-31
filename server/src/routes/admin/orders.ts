@@ -11,10 +11,9 @@ import {
   weighAdminOrder,
 } from '../../services/adminOrders.ts'
 import { getUserId } from '../currentUser.ts'
-import { getId, isId, isObject, sendInvalidRequest } from '../parse.ts'
+import { getId, isId, isObject, parsePage, sendInvalidRequest } from '../parse.ts'
 
 const STATUSES: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']
-const MAX_PAGE = 10_000
 
 function parseMove(body: unknown) {
   if (!isObject(body)) return null
@@ -37,8 +36,8 @@ export const orderRoutes = Router()
 
 orderRoutes.get('/', async (req, res) => {
   const group = ORDER_GROUPS.find((known) => known === (req.query.group ?? 'new'))
-  const page = Number(req.query.page ?? 1)
-  if (!group || !Number.isInteger(page) || page < 1 || page > MAX_PAGE) return sendInvalidRequest(res)
+  const page = parsePage(req.query.page)
+  if (!group || page === null) return sendInvalidRequest(res)
   res.json(await getOrderPage(group, page))
 })
 

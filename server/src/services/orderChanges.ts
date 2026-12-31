@@ -21,7 +21,7 @@ const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
 }
 const CANCELLABLE: OrderStatus[] = ['pending', 'confirmed', 'preparing']
 
-const isWeighed = (order: OrderRow) => order.items.every(({ actualGrams }) => actualGrams !== null)
+export const isWeighed = (order: OrderRow) => order.items.every(({ actualGrams }) => actualGrams !== null)
 
 async function change(id: number, userId: number, decide: (current: CurrentOrder) => OrderChange): Promise<OrderRow> {
   const order = await changeOrder(id, userId, decide)
@@ -101,16 +101,27 @@ export function markPaid(id: number, userId: number): Promise<OrderRow> {
 }
 
 /** Everything the order took goes back into the stock. If some of it is spoiled, the admin records that as waste. */
+const cancel = (order: OrderRow): OrderChange => ({
+  status: 'cancelled',
+  stock: order.items.map(({ productId, actualGrams, requestedGrams }) => ({
+    productId,
+    changeGrams: actualGrams ?? requestedGrams,
+    reason: 'cancellation',
+  })),
+})
+
 export function cancelOrder(id: number, userId: number): Promise<OrderRow> {
   return change(id, userId, ({ order }) => {
     if (!CANCELLABLE.includes(order.status)) throw new BusinessError('order_changed')
-    return {
-      status: 'cancelled',
-      stock: order.items.map(({ productId, actualGrams, requestedGrams }) => ({
-        productId,
-        changeGrams: actualGrams ?? requestedGrams,
-        reason: 'cancellation',
-      })),
-    }
+    return cancel(order)
+  })
+}
+
+/** Customers cancel by themselves only until the shop confirms. After that the shop may have started, so they call. */
+export function cancelOwnOrder(id: number, userId: number): Promise<OrderRow> {
+  return change(id, userId, ({ order }) => {
+    if (order.userId !== userId) throw new BusinessError('not_found')
+    if (order.status !== 'pending') throw new BusinessError('order_changed')
+    return cancel(order)
   })
 }
