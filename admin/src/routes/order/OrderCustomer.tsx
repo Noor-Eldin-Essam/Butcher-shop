@@ -1,5 +1,14 @@
-import type { Order } from '../../api/orders.ts'
+import type { Address, Order } from '../../api/orders.ts'
 import styles from './OrderCustomer.module.css'
+
+const ADDRESS_PARTS: { part: keyof Address; label: string }[] = [
+  { part: 'area', label: 'المنطقة' },
+  { part: 'street', label: 'الشارع' },
+  { part: 'building', label: 'رقم العمارة' },
+  { part: 'floor', label: 'الدور' },
+  { part: 'apartment', label: 'الشقة' },
+  { part: 'landmark', label: 'علامة مميزة' },
+]
 
 /** Who to call and where to go. */
 export function OrderCustomer({ order }: { order: Order }) {
@@ -15,9 +24,16 @@ export function OrderCustomer({ order }: { order: Order }) {
         </a>
       </p>
       <h3>العنوان</h3>
-      <p className={styles.text}>
-        <bdi>{order.address}</bdi>
-      </p>
+      <dl className={styles.address}>
+        {ADDRESS_PARTS.filter(({ part }) => order.address[part] !== null).map(({ part, label }) => (
+          <div key={part}>
+            <dt>{label}</dt>
+            <dd>
+              <bdi>{order.address[part]}</bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
       {order.notes && (
         <>
           <h3>ملاحظات العميل</h3>

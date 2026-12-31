@@ -11,8 +11,8 @@ const { createSession } = await import('../src/repositories/sessions.ts')
 const { getLineTotal } = await import('../src/services/pricing.ts')
 const url = await startServer(app)
 
-type Order = { id: number; status: string; total: number; deliveryFee: number; items: { lineTotal: number; pricePerKg: number }[] }
-type Body = { error?: string; productIds?: number[]; total?: number; order: Order; settings: Record<string, unknown> }
+type Order = { id: number; address: unknown; status: string; total: number; deliveryFee: number; items: { lineTotal: number; pricePerKg: number }[] }
+type Body = { error?: string; productIds?: number[]; total?: number; order: Order; addresses: { street: string }[]; settings: Record<string, unknown> }
 type Answer = { status: number; body: Body }
 
 const people = ['admin', 'mona', 'omar'] as const
@@ -41,6 +41,8 @@ const openShop = {
 }
 const closedShop = { ...openShop, acceptingOrders: false, deliveryFee: null, contactPhone: null }
 
+const address = { area: 'المعادي', street: 'شارع 9', building: '12', floor: '3', apartment: '7', landmark: null }
+
 /** Angus mince at 400 a kilo, and Angus steak at 700. */
 const products = { mince: 0, steak: 0 }
 
@@ -49,7 +51,7 @@ const makeOrder = (changes: Record<string, unknown> = {}) => ({
   items: [{ productId: products.mince, grams: 1250 }],
   contactName: 'منى سعيد',
   contactPhone: '01012345678',
-  address: '12 شارع 9، المعادي، الدور التالت',
+  address,
   notes: null,
   paymentMethod: 'cash',
   expectedTotal: 55000,
@@ -97,6 +99,7 @@ const inOpenShop = (name: string, run: () => Promise<void>) => {
   void test(name, async () => {
     await prisma.stockMovement.deleteMany()
     await prisma.order.deleteMany()
+    await prisma.savedAddress.deleteMany()
     await prisma.product.deleteMany()
     await prisma.category.deleteMany()
     await prisma.variant.deleteMany()
@@ -228,12 +231,49 @@ inOpenShop('weights, items and details that are not allowed are refused', async 
   await refuses(order({ items: tooMany }), 400, { error: 'too_many_items' })
   await refuses(order({ contactName: '  ' }), 400, { error: 'invalid_name' })
   await refuses(order({ contactPhone: '0101234567' }), 400, { error: 'invalid_phone' })
-  await refuses(order({ address: ' هنا ' }), 400, { error: 'invalid_address' })
+  for (const part of ['area', 'street', 'building']) {
+    await refuses(order({ address: { ...address, [part]: '  ' } }), 400, { error: 'invalid_address' })
+  }
+  await refuses(order({ address: { ...address, street: 'شارع\u0007 9' } }), 400, { error: 'invalid_address' })
 
   const twice = [{ productId: products.mince, grams: 250 }, { productId: products.mince, grams: 250 }]
-  const badShapes = [item('250'), { items: twice }, { items: null }, { requestId: 'x' }, { paymentMethod: 'card' }, { address: 'x'.repeat(301) }]
+  const badShapes = [item('250'), { items: twice }, { items: null }, { requestId: 'x' }, { paymentMethod: 'card' }, { address: 'x' }, { address: { ...address, street: 'x'.repeat(301) } }]
   for (const shape of badShapes) await refuses(order(shape), 400, { error: 'invalid_request' })
   await assertNothingHappened()
+})
+
+inOpenShop('the address is kept in parts, and a villa has no floor or flat', async () => {
+  const villa = { area: ' المعادي ', street: 'شارع  9', building: 'فيلا 4', floor: '', landmark: 'جنب الصيدلية' }
+  const { status, body } = await order({ address: villa })
+  assert.equal(status, 201)
+  const saved = { area: 'المعادي', street: 'شارع 9', building: 'فيلا 4', floor: null, apartment: null, landmark: 'جنب الصيدلية' }
+  assert.deepEqual(body.order.address, saved)
+})
+
+inOpenShop('an address is saved with its order, once, for its own customer', async () => {
+  const saved = async (who?: Person) => (await call('GET', '/store/addresses', undefined, who)).body.addresses
+  const streetsOf = async (who: Person) => (await saved(who)).map(({ street }) => street)
+  const orderTo = async (street: string) => {
+    const items = [{ productId: products.mince, grams: 250 }]
+    const { status } = await order({ items, expectedTotal: 15000, address: { ...address, street } })
+    await prisma.order.updateMany({ data: { status: 'delivered' } })
+    return status
+  }
+  assert.deepEqual(await streetsOf('mona'), [])
+  for (const street of ['شارع 1', 'شارع 2', 'شارع  1']) assert.equal(await orderTo(street), 201)
+  assert.deepEqual(await streetsOf('mona'), ['شارع 1', 'شارع 2'])
+
+  await refuses(order({ address: { ...address, street: 'شارع 9' }, expectedTotal: 1 }), 409, { error: 'price_changed', total: 55000 })
+  for (const street of ['شارع 3', 'شارع 4', 'شارع 5', 'شارع 6']) await orderTo(street)
+  assert.deepEqual(await streetsOf('mona'), ['شارع 6', 'شارع 5', 'شارع 4', 'شارع 3', 'شارع 1'])
+  assert.deepEqual(await streetsOf('omar'), [])
+  assert.equal((await call('GET', '/store/addresses')).status, 401)
+})
+
+inOpenShop('two orders at the same moment save the same address once', async () => {
+  const answers = await Promise.all([order(), order(), order()])
+  assert.deepEqual(answers.map(({ status }) => status), [201, 201, 201])
+  assert.equal((await call('GET', '/store/addresses', undefined, 'mona')).body.addresses.length, 1)
 })
 
 inOpenShop('ordering needs an account, and an order is shown only to who made it', async () => {

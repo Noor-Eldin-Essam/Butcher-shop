@@ -13,7 +13,8 @@ import { readImageFile, sendPrivateImage } from '../imageFile.ts'
 import { getId, isId, isObject, parseOptionalText, parsePage, sendInvalidRequest } from '../parse.ts'
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
-const MAX_ADDRESS_LENGTH = 300
+// The store's AddressFields.tsx has the same
+const ADDRESS_LENGTHS = { area: 80, street: 300, building: 30, floor: 30, apartment: 30, landmark: 150 }
 const MAX_NOTES_LENGTH = 300
 
 /** Each product once, because two lines for the same one would each look like they fit in the stock. */
@@ -28,18 +29,28 @@ function parseItems(value: unknown): OrderRequest['items'] | null {
   return isUnique ? items : null
 }
 
+function parseAddress(value: unknown): OrderRequest['address'] | null {
+  if (!isObject(value)) return null
+  const part = (name: keyof typeof ADDRESS_LENGTHS) => parseOptionalText(value[name] ?? null, ADDRESS_LENGTHS[name])
+  const [area, street, building] = [part('area'), part('street'), part('building')]
+  const [floor, apartment, landmark] = [part('floor'), part('apartment'), part('landmark')]
+  if (area === undefined || street === undefined || building === undefined) return null
+  if (floor === undefined || apartment === undefined || landmark === undefined) return null
+  return { area, street, building, floor, apartment, landmark }
+}
+
 /** Checks the shape only. Any price in the body other than the expected total is left out. */
 function parseOrder(body: unknown): Omit<OrderRequest, 'userId'> | null {
   if (!isObject(body)) return null
   const { requestId, contactName, contactPhone, expectedTotal } = body
   const items = parseItems(body.items)
-  const address = parseOptionalText(body.address, MAX_ADDRESS_LENGTH)
+  const address = parseAddress(body.address)
   const notes = parseOptionalText(body.notes ?? null, MAX_NOTES_LENGTH)
   const paymentMethod = PAYMENT_METHODS.find((known) => known === body.paymentMethod)
   if (typeof requestId !== 'string' || !UUID.test(requestId) || !items || !paymentMethod) return null
   if (typeof contactName !== 'string' || typeof contactPhone !== 'string' || typeof expectedTotal !== 'number') return null
-  if (address === undefined || notes === undefined) return null
-  return { requestId, items, contactName, contactPhone, address: address ?? '', notes, paymentMethod, expectedTotal }
+  if (!address || notes === undefined) return null
+  return { requestId, items, contactName, contactPhone, address, notes, paymentMethod, expectedTotal }
 }
 
 export const orderRoutes = Router()

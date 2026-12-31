@@ -63,7 +63,7 @@ async function placeOrder(paymentMethod = 'cash'): Promise<Order> {
     items: [{ productId, grams: 1250 }],
     contactName: 'منى',
     contactPhone: '01012345678',
-    address: '12 شارع 9، المعادي',
+    address: { area: 'المعادي', street: 'شارع 9', building: '12' },
     paymentMethod,
     expectedTotal: 55000,
   })
@@ -85,7 +85,7 @@ test('customers see only their own orders, newest first', async () => {
 })
 
 test('a long list comes in pages', async () => {
-  const order = { userId: users.mona, contactName: 'منى', contactPhone: '01012345678', address: 'x', deliveryFee: 0, total: 0 }
+  const order = { userId: users.mona, contactName: 'منى', contactPhone: '01012345678', street: 'x', deliveryFee: 0, total: 0 }
   await prisma.order.createMany({
     data: Array.from({ length: 31 }, () => ({ ...order, paymentMethod: 'cash' as const, requestId: randomUUID() })),
   })

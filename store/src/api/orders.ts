@@ -17,13 +17,23 @@ export type OrderItem = {
   lineTotal: number
 }
 
+export type Address = {
+  /** Null, like the building, only in orders from before the address had parts */
+  area: string | null
+  street: string
+  building: string | null
+  floor: string | null
+  apartment: string | null
+  landmark: string | null
+}
+
 export type Order = {
   id: number
   status: OrderStatus
   createdAt: string
   contactName: string
   contactPhone: string
-  address: string
+  address: Address
   notes: string | null
   paymentMethod: PaymentMethod
   /** When the money arrived */
@@ -45,7 +55,7 @@ export type NewOrder = {
   expectedTotal: number
   contactName: string
   contactPhone: string
-  address: string
+  address: Address | { [Part in keyof Address]: string }
   notes: string | null
   paymentMethod: string
 }

@@ -30,9 +30,27 @@ model User {
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions       Session[]
   orders         Order[]
+  addresses      SavedAddress[]
   stockMovements StockMovement[]
 
   @@map("users")
+}
+
+/// Where a customer has ordered to, to choose from next time. Orders have their own copy
+model SavedAddress {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  area      String
+  street    String
+  building  String
+  floor     String?
+  apartment String?
+  landmark  String?
+  usedAt    DateTime @default(now()) @map("used_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@map("saved_addresses")
 }
 
 model Session {
@@ -162,7 +180,13 @@ model Order {
   status         OrderStatus     @default(pending)
   contactName    String          @map("contact_name")
   contactPhone   String          @map("contact_phone")
-  address        String
+  /// Null, like the building, only in orders from before the address had parts
+  area           String?
+  street         String
+  building       String?
+  floor          String?
+  apartment      String?
+  landmark       String?
   notes          String?
   paymentMethod  PaymentMethod   @map("payment_method")
   /// Null until paid

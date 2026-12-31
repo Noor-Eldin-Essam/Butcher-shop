@@ -30,9 +30,19 @@ export type OrderItem = {
   lineTotal: number
 }
 
+export type Address = {
+  /** Null, like the building, only in orders from before the address had parts */
+  area: string | null
+  street: string
+  building: string | null
+  floor: string | null
+  apartment: string | null
+  landmark: string | null
+}
+
 export type Order = Omit<OrderSummary, 'itemCount'> & {
   contactPhone: string
-  address: string
+  address: Address
   notes: string | null
   deliveryFee: number
   items: OrderItem[]
