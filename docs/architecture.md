@@ -30,6 +30,8 @@ flowchart LR
 | TypeScript بوضع `strict` في كل المشاريع | الغلط في الأنواع بيوقف الـ build قبل ما يوصل للعملاء |
 | Oxlint للـ linting | `typescript-eslint` لسه ما بتدعمش TypeScript 7 |
 | PostgreSQL 19 | آخر إصدار stable، والبيانات مترابطة ومحتاجة transactions (تفاصيل في [database.md](database.md)) |
+| Prisma 7 كـ ORM (تفاصيل في [database.md](database.md)) | أنواع TypeScript جاهزة من الـ schema، وmigrations منظمة لما المشروع يكبر |
+| React Router في الواجهات | كل صفحة route واضح، وهو الاختيار المعتاد مع React |
 | Docker Compose للتطوير والإنتاج | نفس طريقة التشغيل على أي جهاز |
 | Traefik كبروكسي | شهادات HTTPS تلقائية، وهو البروكسي اللي Hostinger بتستخدمه |
 | الـ images بتتبني على GitHub Actions وتتخزن في GitHub Container Registry | توثيق Hostinger بيقول إنها ما بتبنيش images على السيرفر |
@@ -44,8 +46,14 @@ flowchart LR
 | `/api/store/*` | المتجر |
 | `/api/admin/*` | لوحة الإدارة، وكل اللي تحته محتاج رول `admin` |
 
-## أسئلة مفتوحة
+## هيكلة الكود
 
-1. التعامل مع الداتابيز: SQL مباشر بـ `pg` (الموجود دلوقتي)، ولا ORM أو query builder؟ وأداة الـ migrations؟
-2. صور المنتجات هتتخزن فين: على الـ VPS ولا خدمة تخزين خارجية؟
-3. النسخ الاحتياطي للداتابيز: كل قد إيه، ويتحفظ فين؟ لازم يتحسم قبل أول أوردر حقيقي.
+- الباك اند (`server`): ‏[backend.md](backend.md)
+- الفرونت اند (`store` و`admin`): ‏[frontend.md](frontend.md)
+
+## قرارات مؤجلة
+
+دي اختياراتي الافتراضية، وهتتنفذ مع أول تاسك يحتاجها:
+
+1. **صور المنتجات (اقتراح):** على الـ VPS في Docker volume، والسيرفر هو اللي بيستقبلها. أبسط وأرخص بداية.
+2. **النسخ الاحتياطي (اقتراح):** نسخة يومية من الداتابيز متخزنة بره الـ VPS. لازم تتعمل قبل أول أوردر حقيقي.
