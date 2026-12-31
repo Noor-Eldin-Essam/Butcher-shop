@@ -1,0 +1,18 @@
+.intro {
+  max-inline-size: 38rem;
+  margin-block-end: var(--space-6);
+  color: var(--color-steel);
+}
+
+.lists {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+  max-inline-size: 72rem;
+}
+
+@media (min-width: 80rem) {
+  .lists {
+    grid-template-columns: 1fr 1fr;
+  }
+}

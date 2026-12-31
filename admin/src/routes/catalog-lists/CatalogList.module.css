@@ -1,0 +1,31 @@
+.list {
+  overflow: hidden;
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.list header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tile);
+  color: var(--color-enamel);
+}
+
+.list header :focus-visible {
+  outline-color: var(--color-enamel);
+}
+
+.list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.empty {
+  padding: var(--space-4);
+  color: var(--color-steel);
+}

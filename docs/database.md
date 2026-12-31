@@ -1,6 +1,6 @@
 # الداتابيز
 
-PostgreSQL 19. جداول `users` و`sessions` و`categories` و`variants` و`products` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
+PostgreSQL 19. جداول `users` و`sessions` و`categories` و`variants` و`products` و`stock_movements` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
 
 ## الرسمة (ERD)
 

@@ -10,9 +10,8 @@ export function DashboardLayout() {
       <header className={styles.bar}>
         <span className={styles.brand}>كيلو وربع</span>
         <nav className={styles.nav} aria-label="القايمة الرئيسية">
-          <NavLink to="/" end>
-            الرئيسية
-          </NavLink>
+          <NavLink to="/products">الأصناف</NavLink>
+          <NavLink to="/catalog-lists">الأنواع والتقطيعات</NavLink>
         </nav>
         <Form method="post" action="/logout" className={styles.account}>
           <span className={styles.email} dir="ltr">

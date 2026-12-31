@@ -1,6 +1,6 @@
 # T03: إدارة الكتالوج والستوك
 
-**الحالة:** `in-progress`
+**الحالة:** `implemented`
 **المواصفات:** [product.md](../product.md)، [database.md](../database.md)، [backend.md](../backend.md)، [frontend.md](../frontend.md)
 **معتمدة على:** [T02](T02-admin-login.md)
 
@@ -28,27 +28,32 @@
 | تعديل الستوك وسطر السجل في transaction واحدة، والفرق بـ `increment` | تعديلين في نفس اللحظة ما يمسحوش بعض. الجرد بيقفل الصف الأول |
 | الـ `slug` بيتولّد من الاسم الإنجليزي وما بيتغيرش بعد كده | بيظهر في روابط المتجر، وتغييره بيكسر الروابط القديمة |
 | الأدمن بيكتب السعر بالجنيه، والـ API بتاخده بالقرش | التحويل في مكان واحد في الواجهة، والسيرفر بيتعامل مع أرقام صحيحة بس |
+| السعر بحد أقصى 20,000 جنيه للكيلو، والحركة الواحدة طن | بيمنع غلطة الأصفار الزيادة، وبيخلي إجمالي الأوردر جوه حدود نوع العمود |
+| `purchase` و`waste` و`adjustment` بس من اللوحة | `sale` و`cancellation` هييجوا من الأوردرات لوحدها في T07 |
+| الترتيب بيتبعت بالقايمة كلها، والناقصة أو القديمة `409` | شاشة مفتوحة من بدري ما تلخبطش ترتيب حاجة اتضافت بعدها |
 | `stock_movements` من غير `order_id` دلوقتي | جدول الأوردرات لسه مش موجود، والعمود بيتضاف في T07 |
 
 ## خطوات الشغل
 
 **الباك اند**
 
-- [ ] جدول `stock_movements` ونوع `stock_reason` في `server/prisma/schema.prisma` بـ migration جديدة، وشرط `change_grams <> 0`.
-- [ ] `repositories/categories.ts` و`variants.ts` و`products.ts` و`stockMovements.ts`.
-- [ ] `services/categories.ts` و`variants.ts`: إضافة وتعديل وإخفاء وترتيب.
-- [ ] `services/products.ts`: إضافة تركيبة، وتعديل السعر والوصف، والإخفاء.
-- [ ] `services/stock.ts`: ‏`purchase` و`waste` و`adjustment`، ورفض أي نتيجة بالسالب.
-- [ ] `routes/admin/`: ‏`categories` و`variants` و`products`، ومنها `POST /products/:id/stock` و`GET /products/:id/stock`، كلهم تحت حماية `/api/admin`.
-- [ ] اختبارات القواعد والرفض والصلاحيات.
+- [x] جدول `stock_movements` ونوع `stock_reason` في `server/prisma/schema.prisma` بـ migration جديدة، وشرط `change_grams <> 0`.
+- [x] `repositories/categories.ts` و`variants.ts` و`products.ts` و`stockMovements.ts`.
+- [x] `services/categories.ts` و`variants.ts`: إضافة وتعديل وإخفاء وترتيب.
+- [x] `services/products.ts`: إضافة تركيبة، وتعديل السعر والوصف، والإخفاء.
+- [x] `services/stock.ts`: ‏`purchase` و`waste` و`adjustment`، ورفض أي نتيجة بالسالب.
+- [x] `routes/admin/`: ‏`categories` و`variants` و`products`، ومنها `POST /products/:id/stock` و`GET /products/:id/stock`، كلهم تحت حماية `/api/admin`.
+- [x] اختبارات القواعد والرفض والصلاحيات.
 
 **لوحة الإدارة**
 
-- [ ] `src/api/` للكتالوج والستوك، و`src/components/`: ‏`Field` و`Dialog` و`StatusBadge`.
-- [ ] `src/routes/products/`: جدول الأصناف (السعر، والستوك، وظاهر ولا مخفي) بفلترين، وفورم الإضافة والتعديل.
-- [ ] `src/routes/products/StockDialog.tsx`: تعديل الستوك بالكيلو، وتحته آخر الحركات.
-- [ ] `src/routes/catalog-lists/`: قايمتين الكاتيجوريز والفاريشنز بالترتيب والإخفاء.
-- [ ] الروابط في قايمة `DashboardLayout`.
+- [x] `src/api/` للكتالوج والستوك، و`src/components/`: ‏`Field` و`Dialog` و`StatusBadge`.
+- [x] `src/routes/products/`: جدول الأصناف (السعر، والستوك، وظاهر ولا مخفي) بفلترين، وفورم الإضافة والتعديل.
+- [x] `src/routes/products/StockDialog.tsx`: تعديل الستوك بالكيلو، وتحته آخر الحركات.
+- [x] `src/routes/catalog-lists/`: قايمتين الكاتيجوريز والفاريشنز بالترتيب والإخفاء.
+- [x] الروابط في قايمة `DashboardLayout`.
+
+**اختلافات عن الخطة:** `stockMovements.ts` بقى `repositories/stock.ts` لأنه بيغيّر الستوك مع السجل. الكاتيجوريز والفاريشنز نفس القواعد بالظبط، فمكتوبة مرة واحدة في `services/catalogLists.ts`. والأصناف متقسمة بالنوع كقوايم بدل جدول، عشان تتقري على الموبايل.
 
 ## معايير القبول
 
@@ -76,3 +81,4 @@
 | --- | --- | --- | --- |
 | 2026-12-31 | - | `todo` | الخطة اتكتبت مع خطة الطريق للإنتاج. |
 | 2026-12-31 | `todo` | `in-progress` | صاحب المشروع وافق على الخطة بالافتراضيات، والتنفيذ بدأ. |
+| 2026-12-31 | `in-progress` | `implemented` | lint و typecheck و build نجحوا في `server` و`admin`، و45 اختبار للسيرفر و10 للإدارة. الشاشات اتجرّبت في المتصفح على 375 و1024 و1280 وبالكيبورد، على داتابيز مؤقتة. اتصلّح أثناء التجربة: عرض الصفحة على 1024، وضياع الفورم لو النت قطع وقت الحفظ. |

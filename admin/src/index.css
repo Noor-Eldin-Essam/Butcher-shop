@@ -13,6 +13,9 @@
   --color-stamp: #a3123a;
   --color-stamp-dark: #7f0c2c;
   --color-stamp-tint: #fbe9ee;
+  /* The brass of the scale's weights: something to keep an eye on */
+  --color-brass: #7a5200;
+  --color-brass-tint: #faefd6;
 
   --font-body: 'Alexandria Variable', system-ui, sans-serif;
   /* The shop's name only */
@@ -20,6 +23,7 @@
 
   --text-small: 0.875rem;
   --text-body: 1rem;
+  --text-heading: 1.1875rem;
   --text-title: 1.625rem;
 
   --space-1: 0.25rem;
@@ -50,12 +54,19 @@ body {
 }
 
 h1,
+h2,
 p {
   margin: 0;
 }
 
 h1 {
   font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+h2 {
+  font-size: var(--text-heading);
   font-weight: 700;
   line-height: 1.4;
 }

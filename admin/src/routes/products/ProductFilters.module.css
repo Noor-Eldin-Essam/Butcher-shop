@@ -1,0 +1,6 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 12rem));
+  gap: var(--space-4);
+  margin-block-end: var(--space-8);
+}

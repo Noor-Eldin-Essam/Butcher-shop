@@ -1,5 +1,4 @@
 import { useActionData, useNavigation } from 'react-router'
-import { errorMessages } from '../../i18n/errors.ts'
 import type { loginAction } from './action.ts'
 import { LoginForm } from './LoginForm.tsx'
 import styles from './LoginRoute.module.css'
@@ -17,7 +16,7 @@ export function LoginRoute() {
         </div>
       </div>
       <div className={styles.panel}>
-        <LoginForm error={isSubmitting || !result ? undefined : errorMessages[result.error]} isSubmitting={isSubmitting} />
+        <LoginForm error={isSubmitting ? undefined : result?.error} isSubmitting={isSubmitting} />
       </div>
     </main>
   )
