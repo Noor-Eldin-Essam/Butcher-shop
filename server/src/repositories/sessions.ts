@@ -4,9 +4,10 @@ export async function createSession(session: { tokenHash: string; userId: number
   await prisma.session.create({ data: session })
 }
 
+/** Null for a blocked customer too: a login at the same moment as the block may have left a session behind. */
 export async function findActiveSessionUser(tokenHash: string) {
   const session = await prisma.session.findUnique({
-    where: { tokenHash, expiresAt: { gt: new Date() } },
+    where: { tokenHash, expiresAt: { gt: new Date() }, user: { blockedAt: null } },
     include: { user: true },
   })
   return session?.user ?? null

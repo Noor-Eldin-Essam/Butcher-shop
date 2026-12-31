@@ -22,7 +22,7 @@ before(async () => {
   })
 })
 
-// Failed logins are counted per address, so every test comes from its own
+// Failed logins are counted per address and email, so every test comes from its own
 let lastAddress = 0
 const newAddress = () => `203.0.113.${++lastAddress}`
 
@@ -127,7 +127,7 @@ test('an expired session is refused, and removed at the next login', async () =>
   assert.equal(await prisma.session.count({ where: { tokenHash } }), 0)
 })
 
-test('the sixth attempt after five failures is refused, for that address only', async () => {
+test('the sixth attempt after five failures for an email is refused, for that address only', async () => {
   const address = { 'x-forwarded-for': newAddress() }
   const attempt = (password: string, headers = address) =>
     send('/api/auth/login', { ...admin, password, app: 'admin' }, headers)
@@ -137,6 +137,19 @@ test('the sixth attempt after five failures is refused, for that address only', 
   assert.equal(blocked.status, 429)
   assert.deepEqual(await blocked.json(), { error: 'too_many_attempts' })
   assert.equal((await attempt(admin.password, { 'x-forwarded-for': newAddress() })).status, 200)
+})
+
+test('failures for one email do not stop the others on the same address, until there are fifty', async () => {
+  const address = { 'x-forwarded-for': newAddress() }
+  const logIn = (email: string, password: string) => send('/api/auth/login', { email, password, app: 'store' }, address)
+  const fail = (email: string) => Promise.all(Array.from({ length: 5 }, () => logIn(email, 'wrong')))
+  await fail(admin.email)
+  // Refused for this email, however it is written, and free for the address
+  for (let i = 0; i < 60; i++) assert.equal((await logIn(' ADMIN@example.com', 'wrong')).status, 429)
+  assert.equal((await logIn(customer.email, customer.password)).status, 200)
+
+  await Promise.all(Array.from({ length: 9 }, (_, i) => fail(`unknown${i}@example.com`)))
+  assert.equal((await logIn(customer.email, customer.password)).status, 429)
 })
 
 test('a made-up X-Forwarded-For does not reset the limit', async () => {

@@ -1,5 +1,5 @@
 import { MissingRowError } from '../repositories/errors.ts'
-import { findCustomers, replaceCustomerPassword } from '../repositories/users.ts'
+import { findCustomers, replaceCustomerPassword, setCustomerBlocked } from '../repositories/users.ts'
 import { BusinessError } from './errors.ts'
 import { generatePassword, hashPassword } from './passwords.ts'
 import { normalizePhone, toEnglishDigits } from './phone.ts'
@@ -20,10 +20,12 @@ export async function searchCustomers(search: string) {
   return {
     customers: found
       .slice(0, SHOWN_CUSTOMERS)
-      .map(({ id, name, email, phone, createdAt }) => ({ id, name, email, phone, createdAt })),
+      .map(({ id, name, email, phone, createdAt, blockedAt }) => ({ id, name, email, phone, createdAt, blockedAt })),
     hasMore: found.length > SHOWN_CUSTOMERS,
   }
 }
+
+const toBusinessError = (error: unknown) => (error instanceof MissingRowError ? new BusinessError('not_found') : error)
 
 /** Returns the new password. It is stored only as a hash, so this is the one time that anybody can see it. */
 export async function resetCustomerPassword(id: number): Promise<string> {
@@ -31,7 +33,16 @@ export async function resetCustomerPassword(id: number): Promise<string> {
   try {
     await replaceCustomerPassword(id, await hashPassword(password))
   } catch (error) {
-    throw error instanceof MissingRowError ? new BusinessError('not_found') : error
+    throw toBusinessError(error)
   }
   return password
+}
+
+/** A blocked customer cannot log in, order or get a new password. The orders they have stay, for the shop to decide. */
+export async function blockCustomer(id: number, isBlocked: boolean): Promise<void> {
+  try {
+    await setCustomerBlocked(id, isBlocked)
+  } catch (error) {
+    throw toBusinessError(error)
+  }
 }

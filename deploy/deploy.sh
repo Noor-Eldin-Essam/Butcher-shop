@@ -5,6 +5,7 @@
 # Required: HOSTINGER_API_KEY, HOSTINGER_VM_ID, POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD,
 #           IMAGE_PREFIX, IMAGE_TAG
 # Optional: DOMAIN (without it, the free srvXXXX.hstgr.cloud address is used)
+#           SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM (without them, no emails)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -16,6 +17,15 @@ done
 # and the admin could then not log in with the password they chose
 if [[ ! $ADMIN_PASSWORD =~ ^[A-Za-z0-9]{12,72}$ ]]; then
   echo "::error::ADMIN_PASSWORD must be 12 to 72 English letters and digits"; exit 1
+fi
+
+if [ -n "${SMTP_HOST:-}" ]; then
+  for name in SMTP_USER SMTP_PASSWORD MAIL_FROM; do
+    [ -n "${!name:-}" ] || { echo "::error::SMTP_HOST is set, but $name is not"; exit 1; }
+  done
+  if [[ $SMTP_PASSWORD =~ [^A-Za-z0-9._-] ]]; then
+    echo "::error::SMTP_PASSWORD can have English letters, digits, dots and dashes only, without spaces"; exit 1
+  fi
 fi
 
 vm_id=${HOSTINGER_VM_ID#srv}
@@ -128,7 +138,12 @@ POSTGRES_PASSWORD=$POSTGRES_PASSWORD
 ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_PASSWORD=$ADMIN_PASSWORD
 STORE_DOMAIN=$store_domain
-ADMIN_DOMAIN=$admin_domain"
+ADMIN_DOMAIN=$admin_domain
+SMTP_HOST=${SMTP_HOST:-}
+SMTP_PORT=${SMTP_PORT:-}
+SMTP_USER=${SMTP_USER:-}
+SMTP_PASSWORD=${SMTP_PASSWORD:-}
+MAIL_FROM=${MAIL_FROM:-}"
 wait_running "$project" 4 "butcher-shop-server:$IMAGE_TAG"
 
 wait_online "https://$store_domain/api/health"

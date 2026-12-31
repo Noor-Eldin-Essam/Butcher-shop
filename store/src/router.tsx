@@ -4,10 +4,18 @@ import { LoadError } from './components/LoadError.tsx'
 import { Loading } from './components/Loading.tsx'
 import { StoreFrame } from './components/StoreFrame.tsx'
 import { getHomePath } from './i18n/language.ts'
-import { loginAction, logoutAction, registerAction } from './routes/account/actions.ts'
-import { guestLoader } from './routes/account/loader.ts'
+import {
+  forgotPasswordAction,
+  loginAction,
+  logoutAction,
+  registerAction,
+  resetPasswordAction,
+} from './routes/account/actions.ts'
+import { ForgotPasswordRoute } from './routes/account/ForgotPasswordRoute.tsx'
+import { forgotPasswordLoader, guestLoader } from './routes/account/loader.ts'
 import { LoginRoute } from './routes/account/LoginRoute.tsx'
 import { RegisterRoute } from './routes/account/RegisterRoute.tsx'
+import { ResetPasswordRoute } from './routes/account/ResetPasswordRoute.tsx'
 import { cartLoader } from './routes/cart/loader.ts'
 import { CartRoute } from './routes/cart/CartRoute.tsx'
 import { CatalogRoute } from './routes/catalog/CatalogRoute.tsx'
@@ -68,6 +76,12 @@ export const router = createBrowserRouter([
           ...inBothLanguages('orders/:id/receipt', { loader: backToOrder, action: receiptAction }),
           ...inBothLanguages('login', { element: <LoginRoute />, loader: guestLoader, action: loginAction }),
           ...inBothLanguages('register', { element: <RegisterRoute />, loader: guestLoader, action: registerAction }),
+          ...inBothLanguages('forgot-password', {
+            element: <ForgotPasswordRoute />,
+            loader: forgotPasswordLoader,
+            action: forgotPasswordAction,
+          }),
+          ...inBothLanguages('reset-password', { element: <ResetPasswordRoute />, action: resetPasswordAction }),
           { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },
           { path: 'en/logout', loader: () => redirect(getHomePath('en')), action: logoutAction },
           { path: '*', element: <NotFoundRoute /> },

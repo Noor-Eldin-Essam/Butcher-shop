@@ -1,7 +1,7 @@
 import { getHomePath, getLanguage } from '../../i18n/language.ts'
 
-/** Login, register and logout, in both languages. */
-export const isAccountPath = (pathname: string) => /^(\/en)?\/(login|register|logout)\/?$/i.test(pathname)
+/** Login, register, logout and the two pages for a new password, in both languages. */
+export const isAccountPath = (pathname: string) => /^(\/en)?\/(login|register|logout|forgot-password|reset-password)\/?$/i.test(pathname)
 
 /** The page the visitor was on before login. Anything that is not a page of the store becomes the home page. */
 export function getReturnPath(requestUrl: string): string {

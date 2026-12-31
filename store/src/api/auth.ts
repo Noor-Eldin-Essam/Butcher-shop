@@ -1,3 +1,4 @@
+import type { Language } from '../i18n/language.ts'
 import { request } from './client.ts'
 
 export type User = { id: number; name: string; email: string; phone: string | null; role: 'customer' | 'admin' }
@@ -19,4 +20,14 @@ export async function register(details: { name: string; email: string; phone: st
 
 export async function logOut(): Promise<void> {
   await request('/auth/logout', { method: 'POST' })
+}
+
+/** Sends a link, if there is an account with this email. The server does not say whether there is. */
+export async function requestPasswordLink(email: string, language: Language): Promise<void> {
+  await request('/auth/forgot-password', { method: 'POST', body: { email, language } })
+}
+
+/** Changes the password and logs in. `token` comes from the link. */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await request('/auth/reset-password', { method: 'POST', body: { token, password } })
 }

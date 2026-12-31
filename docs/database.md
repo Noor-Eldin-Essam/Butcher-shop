@@ -7,6 +7,7 @@ PostgreSQL 19. كل الجداول دي موجودة في الداتابيز.
 ```mermaid
 erDiagram
   users ||--o{ sessions : has
+  users ||--o{ password_resets : "asked for"
   users ||--o{ orders : places
   users ||--o{ saved_addresses : has
   users |o--o{ stock_movements : records
@@ -24,6 +25,7 @@ erDiagram
     text phone "nullable"
     text password_hash
     user_role role "customer | admin"
+    timestamptz blocked_at "null unless the shop blocked them"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -33,6 +35,12 @@ erDiagram
     int user_id FK
     timestamptz expires_at
     timestamptz created_at
+  }
+
+  password_resets {
+    text token_hash PK
+    int user_id FK
+    timestamptz expires_at "one hour"
   }
 
   categories {

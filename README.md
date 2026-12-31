@@ -36,6 +36,8 @@ docker compose -f docker-compose.dev.yml up
 
 بيانات دخول لوحة الإدارة على جهازك هي `ADMIN_EMAIL` و`ADMIN_PASSWORD` في `docker-compose.dev.yml`.
 
+الإيميلات على جهازك ما بتتبعتش لحد. بتلاقيها في http://localhost:8025
+
 بعد إضافة مكتبة جديدة في أي `package.json`:
 
 ```bash
@@ -94,13 +96,37 @@ npm run typecheck
    gh secret set ADMIN_PASSWORD
    ```
 
-4. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
+4. (اختياري) خلّي الموقع يبعت إيميلات، عشان العميل يغيّر كلمة سره بنفسه. من غير الخطوة دي كل حاجة شغالة، والموقع بيقول للعميل يكلّم المحل. أي خدمة SMTP تنفع. الأسهل حساب Gmail للمحل: شغّل فيه التحقق بخطوتين، واعمل App password من https://myaccount.google.com/apppasswords، وبعدها:
+
+   ```bash
+   gh variable set SMTP_HOST --body smtp.gmail.com
+   ```
+
+   إيميل المحل، في الاتنين:
+
+   ```bash
+   gh secret set SMTP_USER
+   ```
+
+   ```bash
+   gh secret set MAIL_FROM
+   ```
+
+   الـ App password من غير المسافات، مش كلمة سر الإيميل نفسه:
+
+   ```bash
+   gh secret set SMTP_PASSWORD
+   ```
+
+   البورت 465 لوحده. لو الخدمة محتاجة غيره، حطه في المتغير `SMTP_PORT`.
+
+5. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
 
    ```bash
    gh variable set HOSTINGER_VM_ID --body 123456
    ```
 
-5. شغّل النشر:
+6. شغّل النشر:
 
    ```bash
    gh workflow run deploy.yml

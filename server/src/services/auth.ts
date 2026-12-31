@@ -19,10 +19,15 @@ export type CurrentUser = { id: number; name: string; email: string; phone: stri
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
 
 /** Picks what may leave the server, so new columns stay private until they are added here. */
-const toCurrentUser = ({ id, name, email, phone, role }: CurrentUser): CurrentUser => ({ id, name, email, phone, role })
+export const toCurrentUser = ({ id, name, email, phone, role }: CurrentUser): CurrentUser => ({ id, name, email, phone, role })
+
+/** For a password that somebody chooses for their own account. */
+export function checkNewPassword(password: string): void {
+  if (password.length < MIN_PASSWORD_LENGTH || isPasswordTooLong(password)) throw new BusinessError('invalid_password')
+}
 
 /** Returns the token for the user's cookie. */
-async function startSession(userId: number): Promise<string> {
+export async function startSession(userId: number): Promise<string> {
   await deleteExpiredSessions()
   const token = randomBytes(32).toString('base64url')
   await createSession({ tokenHash: hashToken(token), userId, expiresAt: new Date(Date.now() + SESSION_LIFETIME_MS) })
@@ -34,6 +39,8 @@ export async function logIn(input: { email: string; password: string; app: App }
   const account = email === null ? null : await findUserWithPassword(email)
   const passwordMatches = await verifyPassword(input.password, account?.passwordHash)
   if (!account || !passwordMatches) throw new BusinessError('invalid_credentials')
+  // Only after the right password, so nobody else learns it
+  if (account.blockedAt) throw new BusinessError('account_blocked')
   if (input.app === 'admin' && account.role !== 'admin') throw new BusinessError('forbidden')
 
   return { user: toCurrentUser(account), token: await startSession(account.id) }
@@ -46,9 +53,7 @@ export async function register(input: { name: string; email: string; phone: stri
   const phone = normalizePhone(input.phone)
   if (email === null) throw new BusinessError('invalid_email')
   if (phone === null) throw new BusinessError('invalid_phone')
-  if (input.password.length < MIN_PASSWORD_LENGTH || isPasswordTooLong(input.password)) {
-    throw new BusinessError('invalid_password')
-  }
+  checkNewPassword(input.password)
 
   const passwordHash = await hashPassword(input.password)
   try {
