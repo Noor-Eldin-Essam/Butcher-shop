@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { randomInt, randomUUID } from 'node:crypto'
 import bcrypt from 'bcrypt'
 
 const COST = 12
@@ -10,6 +10,15 @@ const unknownUserHash = bcrypt.hash(randomUUID(), COST)
 
 export function isPasswordTooLong(password: string): boolean {
   return Buffer.byteLength(password) > MAX_BYTES
+}
+
+// Easy to read out on the phone: no letters or digits that look alike
+const READABLE = 'abcdefghjkmnpqrstuvwxyz23456789'
+
+/** Three groups of four, such as "k7mf-2xqp-9dhr". */
+export function generatePassword(): string {
+  const group = () => Array.from({ length: 4 }, () => READABLE[randomInt(READABLE.length)]).join('')
+  return `${group()}-${group()}-${group()}`
 }
 
 export function hashPassword(password: string): Promise<string> {
