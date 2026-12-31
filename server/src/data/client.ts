@@ -7,4 +7,8 @@ const adapter = new PrismaPg(
   { onPoolError: (error) => console.error('Database connection lost:', error.message) },
 )
 
-export const prisma = new PrismaClient({ adapter })
+export const prisma = new PrismaClient({
+  adapter,
+  // Queries leave the password hash out unless they ask for it
+  omit: { user: { passwordHash: true } },
+})

@@ -1,5 +1,10 @@
-// Sample catalog for development. Safe to run again: rows that already exist are left as they are.
+// Sample catalog and customer for development. The admin comes from ADMIN_EMAIL and ADMIN_PASSWORD instead.
+// Safe to run again: rows that already exist are left as they are.
 import { prisma } from '../src/data/client.ts'
+import { hashPassword } from '../src/services/passwords.ts'
+
+const customer = { name: 'عميل تجريبي', email: 'customer@example.com', phone: '01000000000' }
+const customerPassword = 'local-customer-password'
 
 const categories = [
   { slug: 'angus', nameAr: 'أنجوس', nameEn: 'Angus' },
@@ -43,6 +48,11 @@ try {
         create: { categoryId, variantId, ...details },
       })
     }
+  })
+  await prisma.user.upsert({
+    where: { email: customer.email },
+    update: {},
+    create: { ...customer, passwordHash: await hashPassword(customerPassword) },
   })
   console.log(`Catalog ready: ${await prisma.product.count()} products`)
 } finally {

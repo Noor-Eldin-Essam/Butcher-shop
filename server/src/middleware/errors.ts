@@ -1,0 +1,35 @@
+import type { ErrorRequestHandler } from 'express'
+import { BusinessError } from '../services/errors.ts'
+import type { BusinessErrorCode } from '../services/errors.ts'
+
+const STATUS: Record<BusinessErrorCode, number> = {
+  invalid_credentials: 401,
+  unauthenticated: 401,
+  forbidden: 403,
+  too_many_attempts: 429,
+}
+
+/** The status Express gives a request it could not read, such as broken JSON or a body that is too large. */
+function getClientErrorStatus(error: unknown): number | null {
+  if (!(error instanceof Error) || !('status' in error)) return null
+  const { status } = error
+  return typeof status === 'number' && status >= 400 && status < 500 ? status : null
+}
+
+export const handleErrors: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+  if (res.headersSent) {
+    next(error)
+    return
+  }
+  if (error instanceof BusinessError) {
+    res.status(STATUS[error.code]).json({ error: error.code })
+    return
+  }
+  const clientErrorStatus = getClientErrorStatus(error)
+  if (clientErrorStatus !== null) {
+    res.status(clientErrorStatus).json({ error: 'invalid_request' })
+    return
+  }
+  console.error('Request failed:', error)
+  res.status(500).json({ error: 'internal_error' })
+}
