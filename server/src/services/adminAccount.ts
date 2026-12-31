@@ -21,12 +21,11 @@ export async function syncAdminAccount(settings: { email?: string; password?: st
   if (admin?.email === email && (await verifyPassword(password, admin.passwordHash))) return
 
   const emailOwner = await findUserWithPassword(email)
-  if (admin && emailOwner && emailOwner.id !== admin.id) {
+  if (emailOwner && emailOwner.id !== admin?.id) {
     throw new Error('ADMIN_EMAIL already belongs to a customer account')
   }
 
   const login = { email, passwordHash: await hashPassword(password), role: 'admin' as const }
-  const account = admin ?? emailOwner
-  if (account) await replaceLogin(account.id, login)
+  if (admin) await replaceLogin(admin.id, login)
   else await createUser({ name: 'الإدارة', ...login })
 }

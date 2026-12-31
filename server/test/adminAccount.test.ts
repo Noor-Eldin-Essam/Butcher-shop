@@ -44,13 +44,14 @@ test('a new email moves the same account', async () => {
   assert.equal(await prisma.user.count(), 1)
 })
 
-test("takes over a customer account that has the admin's email", async () => {
-  const passwordHash = await hashPassword('customer-test-password')
-  await prisma.user.create({ data: { name: 'Early customer', email: settings.email, passwordHash } })
-  const { token } = await logIn({ email: settings.email, password: 'customer-test-password', app: 'store' })
-  await syncAdminAccount(settings)
-  assert.equal(await getSessionUser(token), null)
-  assert.equal((await logInAsAdmin()).user.role, 'admin')
+test('never turns an existing customer into the admin', async () => {
+  const customer = { email: settings.email, password: 'customer-test-password' }
+  const passwordHash = await hashPassword(customer.password)
+  await prisma.user.create({ data: { name: 'Early customer', email: customer.email, passwordHash } })
+  const { token } = await logIn({ ...customer, app: 'store' })
+  await assert.rejects(syncAdminAccount(settings), /already belongs to a customer/)
+  assert.equal((await getSessionUser(token))?.role, 'customer')
+  await assert.rejects(logInAsAdmin(customer), { code: 'forbidden' })
 })
 
 test('refuses to merge the admin into an existing customer', async () => {
