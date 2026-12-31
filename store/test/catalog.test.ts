@@ -11,6 +11,7 @@ const product = (id: number, category: string, variant: string): Product => ({
   inStock: true,
   descriptionAr: null,
   descriptionEn: null,
+  imageUrl: null,
 })
 const products = [product(1, 'angus', 'mince'), product(2, 'angus', 'steak'), product(3, 'wagyu', 'steak')]
 const shownFor = (search: string) => filterProducts(products, readFilters(new URLSearchParams(search))).map(({ id }) => id)

@@ -1,4 +1,5 @@
-import { request } from './client.ts'
+import { request, upload } from './client.ts'
+import type { UploadOptions } from './client.ts'
 
 export type Product = {
   id: number
@@ -10,6 +11,7 @@ export type Product = {
   stockLevel: 'out' | 'low' | 'ok'
   descriptionAr: string | null
   descriptionEn: string | null
+  imageUrl: string | null
   isActive: boolean
   /** What keeps it out of the store: itself, its category or its variant */
   hiddenBy: 'product' | 'category' | 'variant' | null
@@ -41,6 +43,14 @@ export async function addProduct(details: ProductDetails & { categoryId: number;
 
 export async function changeProduct(id: number, changes: ProductDetails & { isActive: boolean }): Promise<void> {
   await request(`/admin/products/${id}`, { method: 'PATCH', body: changes })
+}
+
+export async function uploadProductImage(id: number, file: File, options: UploadOptions): Promise<void> {
+  await upload(`/admin/products/${id}/image`, file, options)
+}
+
+export async function removeProductImage(id: number): Promise<void> {
+  await request(`/admin/products/${id}/image`, { method: 'DELETE' })
 }
 
 export async function getStockMovements(productId: number): Promise<StockMovement[]> {

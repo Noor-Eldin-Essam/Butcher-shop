@@ -14,6 +14,7 @@ import { LoginRoute } from './routes/login/LoginRoute.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
 import { addProductAction, editProductAction, stockAction } from './routes/products/actions.ts'
 import { EditProductDialog } from './routes/products/EditProductDialog.tsx'
+import { ImageDialog } from './routes/products/ImageDialog.tsx'
 import { productsLoader, stockLoader } from './routes/products/loader.ts'
 import { NewProductDialog } from './routes/products/NewProductDialog.tsx'
 import { ProductsRoute } from './routes/products/ProductsRoute.tsx'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
             children: [
               { path: 'new', element: <NewProductDialog />, action: addProductAction },
               { path: ':id/edit', element: <EditProductDialog />, action: editProductAction },
+              { path: ':id/image', element: <ImageDialog /> },
               { path: ':id/stock', element: <StockDialog />, loader: stockLoader, action: stockAction },
             ],
           },

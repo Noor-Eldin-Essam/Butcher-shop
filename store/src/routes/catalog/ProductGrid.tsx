@@ -16,6 +16,7 @@ export function ProductGrid({ products, catalog }: { products: Product[]; catalo
             <ProductCard
               name={names.full}
               stampText={names.category}
+              imageUrl={product.imageUrl}
               description={language === 'ar' ? product.descriptionAr : product.descriptionEn}
               pricePerKg={product.pricePerKg}
               inStock={product.inStock}

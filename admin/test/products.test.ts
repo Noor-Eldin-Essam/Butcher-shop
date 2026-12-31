@@ -13,6 +13,7 @@ const product = (id: number, categoryId: number, variantId: number): Product => 
   stockLevel: 'out',
   descriptionAr: null,
   descriptionEn: null,
+  imageUrl: null,
   isActive: true,
   hiddenBy: null,
 })

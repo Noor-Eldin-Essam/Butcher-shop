@@ -10,6 +10,7 @@ export type Product = {
   inStock: boolean
   descriptionAr: string | null
   descriptionEn: string | null
+  imageUrl: string | null
 }
 
 export type Catalog = { categories: CatalogItem[]; variants: CatalogItem[]; products: Product[] }

@@ -1,6 +1,6 @@
 # T05: صور الأصناف
 
-**الحالة:** `in-progress`
+**الحالة:** `implemented`
 **المواصفات:** [architecture.md](../architecture.md)، [database.md](../database.md)، [frontend.md](../frontend.md)
 **معتمدة على:** [T03](T03-admin-catalog.md)، و[T04](T04-store-catalog.md)
 
@@ -31,14 +31,22 @@
 
 ## خطوات الشغل
 
-- [ ] `server/src/data/images.ts`: حفظ ومسح الملفات في فولدر من متغير `UPLOADS_DIR`.
-- [ ] `services/productImages.ts`: التحويل، وحفظ الجديدة، وتحديث `image_url`، وبعدها مسح القديمة.
-- [ ] `routes/admin/products.ts`: ‏`PUT` و`DELETE /products/:id/image`. و`routes/images.ts`: ‏`GET /api/images/:name` بـ cache طويل.
-- [ ] volume اسمه `uploads` في `docker-compose.yml` و`docker-compose.dev.yml`، والفولدر بيتعمل في `server/Dockerfile` ملك لـ `node` عشان السيرفر يقدر يكتب فيه.
-- [ ] `client_max_body_size 8m` في `admin/nginx.conf`.
-- [ ] `admin/src/routes/products/ImageField.tsx`: اختيار، ومعاينة، وتقدم الرفع، ومسح.
-- [ ] `ProductCard` في المتجر: الصورة بمقاس ثابت وتحميل متأخر، والبديلة لو مفيش أو لو فشلت.
-- [ ] اختبارات الرفض والمسح والصلاحيات.
+- [x] `server/src/repositories/images.ts`: حفظ ومسح الملفات في فولدر من متغير `UPLOADS_DIR`.
+- [x] `services/productImages.ts`: التحويل، وحفظ الجديدة، وتحديث `image_url`، وبعدها مسح القديمة.
+- [x] `routes/admin/products.ts`: ‏`PUT` و`DELETE /products/:id/image`. و`routes/images.ts`: ‏`GET /api/images/:name` بـ cache طويل.
+- [x] volume اسمه `uploads` في `docker-compose.yml` و`docker-compose.dev.yml`، والفولدر بيتعمل في `server/Dockerfile` ملك لـ `node` عشان السيرفر يقدر يكتب فيه.
+- [x] `client_max_body_size 8m` في `admin/nginx.conf`.
+- [x] `admin/src/routes/products/ImageField.tsx`: اختيار، ومعاينة، وتقدم الرفع، ومسح.
+- [x] `ProductCard` في المتجر: الصورة بمقاس ثابت وتحميل متأخر، والبديلة لو مفيش أو لو فشلت.
+- [x] اختبارات الرفض والمسح والصلاحيات.
+
+**اختلافات عن الخطة:**
+
+- حفظ الملفات في `repositories/images.ts` بدل `data/images.ts`، لأن الـ service ممنوع يكلّم `data` مباشرة. وصف الطبقة في [backend.md](../backend.md) اتعدّل.
+- الصورة لها شاشة لوحدها (`/products/:id/image`) بتتفتح من مربع الصورة في قايمة الأصناف، مش جوه فورم التعديل: الرفع بيتحفظ لوحده وله تقدم.
+- الرفع بـ `XMLHttpRequest`، لأن `fetch` ما بيعرفش يقول اترفع قد إيه.
+- الصورة الأكبر من 64 ميجابكسل بتترفض حتى لو ملفها صغير، عشان ما تملاش ذاكرة السيرفر.
+- صورة الكارت في المتجر بقت بنسبة 3:2، ومعاينة الإدارة بنفس القص.
 
 ## معايير القبول
 
@@ -63,3 +71,4 @@
 | --- | --- | --- | --- |
 | 2026-12-31 | - | `todo` | الخطة اتكتبت. ‏`sharp` 0.35.6 مع Express 5 اتجرّبوا في فولدر مؤقت: التحويل، والملف المزيف، و SVG، والحجم الزيادة. |
 | 2026-12-31 | `todo` | `in-progress` | صاحب المشروع طلب التنفيذ بعد فتح الـ pull request بتاع T04. الـ branch ‏`T05-product-images` مبني على `T04-store-catalog` لأنه لسه ما اتدمجش. |
+| 2026-12-31 | `in-progress` | `implemented` | ‏lint و typecheck و build نجحوا في الـ 3 مشاريع، والاختبارات: 59 للسيرفر و12 للإدارة و5 للمتجر. اتجرّب على images الإنتاج ومن ورا nginx: رفع لحد 6 ميجا، ونت بطيء، وإلغاء في نص الرفع، وملف مزيف، و SVG، وأكبر من 8 ميجا، والمسح، والسيرفر واقف، وانتهاء الدخول، وإعادة إنشاء الـ container. معايير القبول لسه محتاجة `verify-task`. |
