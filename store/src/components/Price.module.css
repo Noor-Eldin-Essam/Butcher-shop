@@ -1,0 +1,9 @@
+.price {
+  color: var(--color-steel);
+}
+
+.price strong {
+  color: var(--color-ink);
+  font-size: var(--text-title);
+  line-height: 1.3;
+}

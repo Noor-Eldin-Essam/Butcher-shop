@@ -1,6 +1,6 @@
 # T04: عرض الكتالوج في المتجر
 
-**الحالة:** `in-progress`
+**الحالة:** `implemented`
 **المواصفات:** [product.md](../product.md)، [database.md](../database.md)، [backend.md](../backend.md)، [frontend.md](../frontend.md)
 **معتمدة على:** [T01](T01-catalog-database.md)، و[T02](T02-admin-login.md)، و[T03](T03-admin-catalog.md) يكونوا خلصوا
 
@@ -40,22 +40,28 @@
 
 **الباك اند**
 
-- [ ] `server/src/repositories/catalog.ts`: قراءة الأصناف الظاهرة اللي الكاتيجوري والفاريشن بتوعها ظاهرين، بالترتيب بتاع `sort_order`.
-- [ ] `server/src/services/catalog.ts`: حساب `inStock`، وإخفاء كاتيجوري أو فاريشن مالهاش أي صنف ظاهر، عشان ما يطلعش فلتر فاضي.
-- [ ] `server/src/routes/catalog.ts`: ‏`GET /api/store/catalog`.
-- [ ] اختبارات الـ service والـ endpoint على PostgreSQL حقيقي.
+- [x] `server/src/repositories/catalog.ts`: قراءة الأصناف الظاهرة اللي الكاتيجوري والفاريشن بتوعها ظاهرين، بالترتيب بتاع `sort_order`.
+- [x] `server/src/services/catalog.ts`: حساب `inStock`، وإخفاء كاتيجوري أو فاريشن مالهاش أي صنف ظاهر، عشان ما يطلعش فلتر فاضي.
+- [x] `server/src/routes/catalog.ts`: ‏`GET /api/store/catalog`.
+- [x] اختبارات الـ service والـ endpoint على PostgreSQL حقيقي.
 
 **المتجر**
 
-- [ ] إضافة `react-router`، و`src/router.tsx` بمسارات `/` و`/en` وصفحة 404، ومسح `App.tsx`.
-- [ ] `src/i18n/`: نصوص `ar.ts` و`en.ts`، وضبط `lang` و`dir` وعنوان الصفحة حسب اللغة.
-- [ ] الهوية في `src/index.css`: نفس ألوان وخط لوحة الإدارة من T02، وتصميم الصفحة باستخدام skill التصميم.
-- [ ] `src/api/catalog.ts`: طلب الكتالوج بأنواعه.
-- [ ] `src/components/`: ‏`Header` (الاسم وزرار اللغة) و`Price` (السعر بالجنيه حسب اللغة).
-- [ ] `src/routes/catalog/`: ‏`CatalogRoute.tsx` كـ container، و`loader.ts`، و`filterProducts.ts`، وتحته `CatalogFilters` و`ProductGrid` و`ProductCard`.
-- [ ] حالات التحميل، والخطأ مع زرار «حاول تاني»، والكتالوج الفاضي، والفلتر اللي مالوش نتايج مع زرار «امسح الفلاتر».
-- [ ] صورة بديلة للصنف اللي مالوش صورة.
-- [ ] أمر `npm test` للمتجر، وتشغيله في GitHub Actions.
+- [x] إضافة `react-router`، و`src/router.tsx` بمسارات `/` و`/en` وصفحة 404، ومسح `App.tsx`.
+- [x] `src/i18n/`: نصوص `ar.ts` و`en.ts`، وضبط `lang` و`dir` وعنوان الصفحة حسب اللغة.
+- [x] الهوية في `src/index.css`: نفس ألوان وخط لوحة الإدارة من T02، وتصميم الصفحة باستخدام skill التصميم.
+- [x] `src/api/catalog.ts`: طلب الكتالوج بأنواعه.
+- [x] `src/components/`: ‏`Header` (الاسم وزرار اللغة) و`Price` (السعر بالجنيه حسب اللغة).
+- [x] `src/routes/catalog/`: ‏`CatalogRoute.tsx` كـ container، و`loader.ts`، و`filterProducts.ts`، وتحته `CatalogFilters` و`ProductGrid` و`ProductCard`.
+- [x] حالات التحميل، والخطأ مع زرار «حاول تاني»، والكتالوج الفاضي، والفلتر اللي مالوش نتايج مع زرار «امسح الفلاتر».
+- [x] صورة بديلة للصنف اللي مالوش صورة.
+- [x] أمر `npm test` للمتجر، وتشغيله في GitHub Actions.
+
+**اختلافات عن الخطة:**
+
+- `CatalogRoute` صفحة واحدة لـ `/` و`/en`، والـ loader ما بيشتغلش تاني لما الفلتر يتغيّر: التبديل والفلترة فوريين ومن غير طلب جديد للسيرفر.
+- المكان البديل للصورة ختم أحمر باسم المحل ونوع اللحمة (`MeatStamp`)، زي ختم اللحمة المكشوف عليها.
+- لينك تغيير اللغة في صفحة 404 بيودّي لصفحة 404 باللغة التانية، مش للرئيسية.
 
 ## معايير القبول
 
@@ -95,3 +101,4 @@
 | 2026-12-31 | `todo` | `todo` | اتنقلت من T02 لـ T04 قبل بدء التنفيذ: دخول الأدمن وإدارة الكتالوج الأول، عشان المتجر ما يطلعش فاضي. |
 | 2026-12-31 | `todo` | `todo` | رفع الصور اتنقل من T03 لتاسك لوحده (T05)، والإشارات للتاسكات الجاية اتعدلت. النطاق زي ما هو. |
 | 2026-12-31 | `todo` | `in-progress` | صاحب المشروع طلب التنفيذ، والشغل بدأ على `T04-store-catalog`. |
+| 2026-12-31 | `in-progress` | `implemented` | ‏lint و typecheck و build نجحوا في `store` و`server`، والاختبارات: 50 للسيرفر و5 للمتجر. الشاشات اتجرّبت في المتصفح باللغتين على 375px و768px و1280px: الفلاتر، والكيبورد، والسيرفر واقف، والكتالوج الفاضي، والرابط الغلط، والأسامي الطويلة. معايير القبول لسه محتاجة `verify-task`. |

@@ -1,0 +1,10 @@
+.filters {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.count {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
