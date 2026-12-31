@@ -1,0 +1,33 @@
+.date {
+  margin-block: calc(-1 * var(--space-4)) var(--space-6);
+  color: var(--color-steel);
+}
+
+.cards {
+  display: grid;
+  align-items: start;
+  gap: var(--space-4);
+  max-inline-size: 60rem;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+@media (min-width: 64rem) {
+  .cards {
+    grid-template-columns: 3fr 2fr;
+  }
+}

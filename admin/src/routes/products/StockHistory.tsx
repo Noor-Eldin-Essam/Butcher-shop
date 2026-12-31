@@ -1,5 +1,5 @@
 import type { StockMovement } from '../../api/products.ts'
-import { formatDateTime, formatWeightChange } from '../../i18n/numbers.ts'
+import { formatCount, formatDateTime, formatWeightChange } from '../../i18n/numbers.ts'
 import styles from './StockHistory.module.css'
 
 const reasonNames: Record<StockMovement['reason'], string> = {
@@ -24,6 +24,7 @@ export function StockHistory({ movements }: { movements: StockMovement[] }) {
             </strong>
             <span className={styles.details}>
               <time dateTime={movement.createdAt}>{formatDateTime(movement.createdAt)}</time>
+              {movement.orderId && ` · أوردر ${formatCount(movement.orderId)}`}
               {movement.userName && ` · ${movement.userName}`}
               {movement.note && ` · ${movement.note}`}
             </span>

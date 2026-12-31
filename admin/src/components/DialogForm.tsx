@@ -5,10 +5,17 @@ import { Button } from './Button.tsx'
 import styles from './DialogForm.module.css'
 import { FormError } from './FormError.tsx'
 
-type DialogFormProps = { error: ApiErrorCode | undefined; submitLabel: string; onCancel: () => void; children: ReactNode }
+type DialogFormProps = {
+  error: ApiErrorCode | undefined
+  submitLabel: string
+  cancelLabel?: string
+  onCancel: () => void
+  children: ReactNode
+}
 
 /** Fields, then what went wrong, then save and cancel. Sends to the action of the route it is on. */
-export function DialogForm({ error, submitLabel, onCancel, children }: DialogFormProps) {
+export function DialogForm(props: DialogFormProps) {
+  const { error, submitLabel, cancelLabel = 'إلغاء', onCancel, children } = props
   const isSubmitting = useNavigation().formMethod !== undefined
   const submit = useSubmit()
 
@@ -27,7 +34,7 @@ export function DialogForm({ error, submitLabel, onCancel, children }: DialogFor
           {isSubmitting ? 'بنحفظ…' : submitLabel}
         </Button>
         <Button look="quiet" onClick={onCancel}>
-          إلغاء
+          {cancelLabel}
         </Button>
       </div>
     </Form>

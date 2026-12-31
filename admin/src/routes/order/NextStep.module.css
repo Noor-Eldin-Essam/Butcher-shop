@@ -1,0 +1,11 @@
+.step {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.warning {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-brass-tint);
+  color: var(--color-brass);
+}

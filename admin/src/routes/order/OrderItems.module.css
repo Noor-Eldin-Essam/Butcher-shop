@@ -1,0 +1,23 @@
+.items {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.items li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-4);
+}
+
+.total {
+  white-space: nowrap;
+}
+
+.details {
+  grid-column: 1 / -1;
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}

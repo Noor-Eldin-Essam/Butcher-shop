@@ -28,6 +28,8 @@ export type StockMovement = {
   reason: StockEntry['reason'] | 'sale' | 'cancellation'
   note: string | null
   createdAt: string
+  /** For a sale or a cancellation */
+  orderId: number | null
   userName: string | null
 }
 
