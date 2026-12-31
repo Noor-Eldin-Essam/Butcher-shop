@@ -20,7 +20,7 @@ export function ProductGrid({ products, catalog, canOrder }: { products: Product
             <ProductCard
               name={names.full}
               stampText={names.category}
-              imageUrl={product.imageUrl}
+              photoUrls={product.imageUrls}
               description={language === 'ar' ? product.descriptionAr : product.descriptionEn}
               pricePerKg={product.pricePerKg}
               inStock={product.inStock}

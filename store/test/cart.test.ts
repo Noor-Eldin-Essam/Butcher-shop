@@ -11,7 +11,7 @@ const product = (id: number, pricePerKg: number, inStock = true): Product => ({
   inStock,
   descriptionAr: null,
   descriptionEn: null,
-  imageUrl: null,
+  imageUrls: [],
 })
 
 test('a kilo and a quarter at 400 a kilo costs 500', () => {

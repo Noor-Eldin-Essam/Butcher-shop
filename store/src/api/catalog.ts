@@ -12,7 +12,8 @@ export type Product = {
   inStock: boolean
   descriptionAr: string | null
   descriptionEn: string | null
-  imageUrl: string | null
+  /** The first one is on the card */
+  imageUrls: string[]
 }
 
 export type Catalog = { categories: CatalogItem[]; variants: CatalogItem[]; products: Product[] }

@@ -1,0 +1,41 @@
+.previous,
+.next {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-sign);
+  color: var(--color-tile-dark);
+  cursor: pointer;
+  transition:
+    scale 0.2s var(--ease-out),
+    opacity 0.2s;
+}
+
+:is(.previous, .next):hover {
+  scale: 1.08;
+}
+
+:is(.previous, .next)[aria-disabled='true'] {
+  opacity: 0.3;
+  scale: 1;
+  cursor: default;
+}
+
+.previous svg,
+.next svg {
+  inline-size: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+/* Drawn to the left */
+.next:dir(ltr) svg,
+.previous:dir(rtl) svg {
+  rotate: 180deg;
+}

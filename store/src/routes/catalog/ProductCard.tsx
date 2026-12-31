@@ -3,12 +3,12 @@ import { Price } from '../../components/Price.tsx'
 import { useLanguage } from '../../hooks/useLanguage.ts'
 import { useSeen } from '../../hooks/useSeen.ts'
 import styles from './ProductCard.module.css'
-import { ProductPicture } from './ProductPicture.tsx'
+import { ProductPhotos } from './ProductPhotos.tsx'
 
 type ProductCardProps = {
   name: string
   stampText: string
-  imageUrl: string | null
+  photoUrls: string[]
   description: string | null
   pricePerKg: number
   inStock: boolean
@@ -19,7 +19,7 @@ type ProductCardProps = {
 }
 
 export function ProductCard(props: ProductCardProps) {
-  const { name, stampText, imageUrl, description, pricePerKg, inStock, order, children } = props
+  const { name, stampText, photoUrls, description, pricePerKg, inStock, order, children } = props
   const { texts } = useLanguage()
   const { ref, isSeen } = useSeen<HTMLElement>()
 
@@ -31,7 +31,7 @@ export function ProductCard(props: ProductCardProps) {
       style={{ '--order': order } as CSSProperties}
     >
       <div className={inStock ? styles.picture : styles.fadedPicture}>
-        <ProductPicture imageUrl={imageUrl} stampText={stampText} />
+        <ProductPhotos name={name} stampText={stampText} urls={photoUrls} />
       </div>
       <div className={styles.details}>
         <h2>{name}</h2>

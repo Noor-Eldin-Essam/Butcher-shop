@@ -6,7 +6,15 @@
   border-block-start: 1px solid var(--color-steel-light);
 }
 
-.upload img {
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.open img {
+  display: block;
   max-inline-size: 100%;
   max-block-size: 16rem;
   border: 1px solid var(--color-steel-light);
