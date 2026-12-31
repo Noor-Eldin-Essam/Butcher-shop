@@ -35,7 +35,7 @@ before(async () => {
   }
   await prisma.shopSettings.update({
     where: { id: 1 },
-    data: { acceptingOrders: true, deliveryFee: 5000, contactPhone: '01000000000', transferAccount: 'shop@instapay' },
+    data: { acceptingOrders: true, deliveryFee: 5000, contactPhone: '01000000000', instapayAccount: 'shop@instapay' },
   })
   const category = await prisma.category.create({ data: { slug: 'angus', nameAr: 'أنجوس', nameEn: 'Angus' } })
   for (const slug of ['mince', 'steak'] as const) {
@@ -193,7 +193,7 @@ test('an order that left cannot be cancelled', async () => {
 })
 
 test('a transfer is marked by the admin, after weighing, and then the weights stay', async () => {
-  const order = await placeOrder('transfer')
+  const order = await placeOrder('instapay')
   await refuses(pay(order.id), 409, { error: 'weights_missing' })
   await advance(order, 'preparing')
   await weigh(order, [1300])
@@ -204,7 +204,7 @@ test('a transfer is marked by the admin, after weighing, and then the weights st
 })
 
 test('a transfer that did not arrive stays unpaid after delivery, and cash is not a transfer', async () => {
-  const transfer = await placeOrder('transfer')
+  const transfer = await placeOrder('instapay')
   await advance(transfer, 'delivered')
   assert.equal((await call('GET', `/admin/orders/${transfer.id}`)).body.order.paidAt, null)
   assert.equal((await pay(transfer.id)).status, 200)

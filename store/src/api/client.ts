@@ -17,10 +17,14 @@ const SERVER_CODES = [
   'price_changed',
   'too_many_pending',
   'order_changed',
+  'invalid_image',
 ] as const
 
-/** `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know. */
-export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected'
+/**
+ * `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know.
+ * `image_too_large`: a file over the limit, which nginx refuses before the server sees it.
+ */
+export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected' | 'image_too_large'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
@@ -37,21 +41,27 @@ export class ApiError extends Error {
 
 async function readError(response: Response): Promise<ApiError> {
   if (response.status >= 500) return new ApiError('unavailable')
+  if (response.status === 413) return new ApiError('image_too_large')
   const body: unknown = await response.json().catch(() => null)
   const { error, productIds } = (typeof body === 'object' && body !== null ? body : {}) as { error?: unknown; productIds?: number[] }
   return new ApiError(SERVER_CODES.find((known) => known === error) ?? 'unexpected', productIds)
 }
 
-type RequestOptions = { method?: 'POST'; body?: unknown; signal?: AbortSignal }
+/** Sends `file` as it is, or `body` as JSON. */
+type RequestOptions = { method?: 'POST' | 'PUT'; body?: unknown; file?: File; signal?: AbortSignal }
 
 /** Calls the server. Throws an ApiError when it refuses, fails, or cannot be reached. */
-export async function request(path: string, { method, body, signal }: RequestOptions = {}): Promise<unknown> {
+export async function request(path: string, { method, body, file, signal }: RequestOptions = {}): Promise<unknown> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
       signal,
-      // The server accepts changes only as JSON, even when there is nothing to send
-      ...(method && { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }),
+      // The server accepts changes only as JSON or an image, even when there is nothing to send
+      ...(method && {
+        method,
+        headers: { 'Content-Type': file ? file.type : 'application/json' },
+        body: file ?? JSON.stringify(body ?? {}),
+      }),
     })
   } catch {
     throw new ApiError('unavailable')

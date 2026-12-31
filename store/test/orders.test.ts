@@ -12,7 +12,7 @@ const PAID = '2026-12-31T10:00:00Z'
 test('the transfer is asked for only once every item is weighed', () => {
   const order: Pick<Order, 'status' | 'paymentMethod' | 'paidAt' | 'items'> = {
     status: 'preparing',
-    paymentMethod: 'transfer',
+    paymentMethod: 'wallet',
     paidAt: null,
     items: unweighed,
   }

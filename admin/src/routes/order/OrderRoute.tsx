@@ -29,7 +29,9 @@ export function OrderRoute() {
       <div className={styles.cards}>
         <section className={styles.card}>
           <h2>الأصناف</h2>
-          {canWeigh ? <WeightsForm key={order.id} items={items} isWeighed={isWeighed} /> : <OrderItems items={items} />}
+          {canWeigh ? (
+            <WeightsForm key={order.id} items={items} isWeighed={isWeighed} hasReceipt={order.receiptAt !== null} />
+          ) : <OrderItems items={items} />}
           <OrderPayment order={order} isFinal={isWeighed} />
         </section>
         <OrderCustomer order={order} />

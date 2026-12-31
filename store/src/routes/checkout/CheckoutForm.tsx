@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Form } from 'react-router'
 import type { User } from '../../api/auth.ts'
 import type { ApiErrorCode } from '../../api/client.ts'
+import type { PaymentMethod } from '../../api/orders.ts'
 import { Button } from '../../components/Button.tsx'
 import { Field } from '../../components/Field.tsx'
 import { FormError } from '../../components/FormError.tsx'
@@ -13,7 +14,7 @@ import { PaymentChoice } from './PaymentChoice.tsx'
 type CheckoutFormProps = {
   user: User
   draft: OrderDraft
-  canPayByTransfer: boolean
+  paymentMethods: PaymentMethod[]
   error: ApiErrorCode | undefined
   /** The products the error is about, if any */
   errorProducts: string[]
@@ -22,7 +23,7 @@ type CheckoutFormProps = {
 }
 
 export function CheckoutForm(props: CheckoutFormProps) {
-  const { user, draft, canPayByTransfer, error, errorProducts, isSubmitting, summary } = props
+  const { user, draft, paymentMethods, error, errorProducts, isSubmitting, summary } = props
   const { texts } = useLanguage()
 
   return (
@@ -49,7 +50,7 @@ export function CheckoutForm(props: CheckoutFormProps) {
         <Field label={texts.notes} hint={texts.notesHint}>
           <textarea name="notes" rows={2} maxLength={300} />
         </Field>
-        <PaymentChoice canPayByTransfer={canPayByTransfer} />
+        <PaymentChoice methods={paymentMethods} />
       </section>
       <section className={styles.card}>
         {summary}

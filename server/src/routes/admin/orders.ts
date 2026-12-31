@@ -4,13 +4,15 @@ import {
   cancelAdminOrder,
   getOrder,
   getOrderPage,
-  getPendingSummary,
+  getSummary,
   moveAdminOrder,
   ORDER_GROUPS,
   payAdminOrder,
   weighAdminOrder,
 } from '../../services/adminOrders.ts'
+import { getReceipt } from '../../services/receipts.ts'
 import { getUserId } from '../currentUser.ts'
+import { sendPrivateImage } from '../imageFile.ts'
 import { getId, isId, isObject, parsePage, sendInvalidRequest } from '../parse.ts'
 
 const STATUSES: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']
@@ -41,13 +43,17 @@ orderRoutes.get('/', async (req, res) => {
   res.json(await getOrderPage(group, page))
 })
 
-// The admin app asks for this all day, to notice new orders
+// The admin app asks for this all day, to notice new orders and receipts
 orderRoutes.get('/summary', async (_req, res) => {
-  res.json({ pending: await getPendingSummary() })
+  res.json(await getSummary())
 })
 
 orderRoutes.get('/:id', async (req, res) => {
   res.json({ order: await getOrder(getId(req)) })
+})
+
+orderRoutes.get('/:id/receipt', async (req, res) => {
+  sendPrivateImage(res, await getReceipt(getId(req)))
 })
 
 orderRoutes.post('/:id/status', async (req, res) => {

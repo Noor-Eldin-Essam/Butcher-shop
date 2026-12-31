@@ -1,4 +1,5 @@
 import { prisma } from '../data/client.ts'
+import type { Prisma } from '../data/generated/client.ts'
 import type { OrderStatus, PaymentMethod } from '../data/generated/enums.ts'
 import type { Settings } from './settings.ts'
 
@@ -96,14 +97,22 @@ export function findCustomerOrders(userId: number, range: { skip: number; take: 
   return prisma.order.findMany({ where: { userId }, orderBy: { id: 'desc' }, ...range, include: itemsInOrder })
 }
 
+const findOrdersWhere = (where: Prisma.OrderWhereInput, range: { skip: number; take: number }) =>
+  prisma.order.findMany({ where, orderBy: { id: 'desc' }, ...range, include: { _count: { select: { items: true } } } })
+
 /** One page of orders in any of these states, newest first. */
-export function findOrders(statuses: OrderStatus[], range: { skip: number; take: number }) {
-  return prisma.order.findMany({
-    where: { status: { in: statuses } },
-    orderBy: { id: 'desc' },
-    ...range,
-    include: { _count: { select: { items: true } } },
-  })
+export const findOrders = (statuses: OrderStatus[], range: { skip: number; take: number }) =>
+  findOrdersWhere({ status: { in: statuses } }, range)
+
+/** The customer says the money was sent, and nobody has said yet that it arrived. */
+const withNewReceipt = { receiptAt: { not: null }, paidAt: null, status: { not: 'cancelled' as const } }
+
+export const findOrdersWithNewReceipt = (range: { skip: number; take: number }) =>
+  findOrdersWhere(withNewReceipt, range)
+
+export async function findReceiptSummary(): Promise<{ count: number; latestAt: Date | null }> {
+  const { _count, _max } = await prisma.order.aggregate({ where: withNewReceipt, _count: true, _max: { receiptAt: true } })
+  return { count: _count, latestAt: _max.receiptAt }
 }
 
 export function findOrder(id: number) {

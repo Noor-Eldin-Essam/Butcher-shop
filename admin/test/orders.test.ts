@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isWaitingForTransfer, needsRefund } from '../src/routes/order/payment.ts'
+import { hasNewReceipt, isWaitingForTransfer, needsRefund } from '../src/routes/order/payment.ts'
 import { getOrdersPath, readOrderView } from '../src/routes/orders/orderView.ts'
 
 test('the address decides which orders are shown, and a wrong one shows the new ones', () => {
@@ -15,7 +15,7 @@ test('the address decides which orders are shown, and a wrong one shows the new 
 
 test('a transfer is waited for until it is paid or the order is cancelled, and then it is given back', () => {
   const paid = '2026-12-31T10:00:00Z'
-  const order = { status: 'preparing', paymentMethod: 'transfer', paidAt: null } as const
+  const order = { status: 'preparing', paymentMethod: 'instapay', paidAt: null, receiptAt: null } as const
   assert.equal(isWaitingForTransfer(order), true)
   assert.equal(isWaitingForTransfer({ ...order, status: 'delivered' }), true)
   assert.equal(isWaitingForTransfer({ ...order, paidAt: paid }), false)
@@ -23,4 +23,7 @@ test('a transfer is waited for until it is paid or the order is cancelled, and t
   assert.equal(isWaitingForTransfer({ ...order, paymentMethod: 'cash' }), false)
   assert.equal(needsRefund({ ...order, status: 'cancelled', paidAt: paid }), true)
   assert.equal(needsRefund({ ...order, status: 'cancelled' }), false)
+  assert.equal(hasNewReceipt(order), false)
+  assert.equal(hasNewReceipt({ ...order, receiptAt: paid }), true)
+  assert.equal(hasNewReceipt({ ...order, receiptAt: paid, paidAt: paid }), false)
 })

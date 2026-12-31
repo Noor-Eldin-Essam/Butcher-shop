@@ -33,7 +33,7 @@ export async function checkoutLoader({ request }: LoaderFunctionArgs) {
     hasDropped,
     itemsTotal,
     deliveryFee,
-    canPayByTransfer: settings.canPayByTransfer,
+    paymentMethods: settings.paymentMethods,
     draft: {
       requestId: getCart().requestId,
       items: lines.map(({ product, grams }) => ({ productId: product.id, grams })),

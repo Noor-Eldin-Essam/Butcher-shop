@@ -5,10 +5,9 @@ import { formatPrice } from '../../i18n/format.ts'
 import { CopyButton } from './CopyButton.tsx'
 import styles from './TransferDetails.module.css'
 
-type TransferDetailsProps = { total: number; transfer: OrderDetails['transfer']; shopPhone: string | null }
-
 /** How much to send, and where. Without an account, the shop has stopped taking transfers since the order was made. */
-export function TransferDetails({ total, transfer, shopPhone }: TransferDetailsProps) {
+export function TransferDetails({ order, shopPhone }: { order: OrderDetails; shopPhone: string | null }) {
+  const { total, transfer, paymentMethod } = order
   const { language, texts } = useLanguage()
 
   return (
@@ -19,7 +18,7 @@ export function TransferDetails({ total, transfer, shopPhone }: TransferDetailsP
       {transfer ? (
         <dl>
           <div>
-            <dt>{texts.transferTo}</dt>
+            <dt>{paymentMethod === 'wallet' ? texts.walletNumber : texts.instapayAccount}</dt>
             <dd>
               <strong dir="ltr">{transfer.account}</strong> <CopyButton text={transfer.account} />
             </dd>
@@ -40,7 +39,6 @@ export function TransferDetails({ total, transfer, shopPhone }: TransferDetailsP
           </p>
         )
       )}
-      <p className={styles.note}>{texts.transferPending}</p>
     </div>
   )
 }

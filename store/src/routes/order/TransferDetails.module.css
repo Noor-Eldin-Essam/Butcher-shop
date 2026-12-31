@@ -10,8 +10,7 @@
   white-space: nowrap;
 }
 
-.details dt,
-.note {
+.details dt {
   color: var(--color-steel);
   font-size: var(--text-small);
 }

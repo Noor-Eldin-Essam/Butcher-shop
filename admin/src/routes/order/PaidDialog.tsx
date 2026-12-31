@@ -12,6 +12,7 @@ export function PaidDialog() {
   return (
     <Dialog title="التحويل وصل؟" onClose={close}>
       <DialogForm error={result?.error} submitLabel="أيوه، وصل" cancelLabel="لسه" onCancel={close}>
+        {order.receiptAt && <p>الإيصال لوحده مش كفاية، لأن الصورة ممكن تتعدّل.</p>}
         <p>اتأكد من حسابك إن {formatPrice(order.total)} وصلوا. بعد كده الأوزان والإجمالي ما بيتعدّلوش.</p>
       </DialogForm>
     </Dialog>

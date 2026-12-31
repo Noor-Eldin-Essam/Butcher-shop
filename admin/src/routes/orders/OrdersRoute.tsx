@@ -11,6 +11,7 @@ import { OrderTabs } from './OrderTabs.tsx'
 const emptyTexts: Record<OrderGroup, { title: string; text: string }> = {
   new: { title: 'مفيش أوردرات جديدة', text: 'أول ما عميل يطلب، الأوردر هيظهر هنا لوحده.' },
   active: { title: 'مفيش أوردرات شغالة', text: 'الأوردر بيتنقل هنا بعد ما تأكده، ولحد ما يتسلّم.' },
+  receipts: { title: 'مفيش إيصالات للمراجعة', text: 'لما عميل يبعت إيصال تحويل، الأوردر بيظهر هنا لحد ما تراجعه.' },
   delivered: { title: 'لسه مفيش أوردرات اتسلّمت', text: 'كل أوردر يتسلّم هيتحفظ هنا.' },
   cancelled: { title: 'مفيش أوردرات اتلغت', text: 'لو أوردر اتلغى، هتلاقيه هنا.' },
 }

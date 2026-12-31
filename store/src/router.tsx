@@ -18,7 +18,7 @@ import { checkoutLoader } from './routes/checkout/loader.ts'
 import { layoutLoader } from './routes/layout/loader.ts'
 import { StoreLayout } from './routes/layout/StoreLayout.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
-import { cancelOrderAction } from './routes/order/action.ts'
+import { backToOrder, cancelOrderAction, receiptAction } from './routes/order/action.ts'
 import { orderLoader } from './routes/order/loader.ts'
 import { OrderRoute } from './routes/order/OrderRoute.tsx'
 import { ordersLoader } from './routes/orders/loader.ts'
@@ -65,6 +65,7 @@ export const router = createBrowserRouter([
           }),
           ...inBothLanguages('orders', { element: <OrdersRoute />, loader: ordersLoader }),
           ...inBothLanguages('orders/:id', { element: <OrderRoute />, loader: orderLoader, action: cancelOrderAction }),
+          ...inBothLanguages('orders/:id/receipt', { loader: backToOrder, action: receiptAction }),
           ...inBothLanguages('login', { element: <LoginRoute />, loader: guestLoader, action: loginAction }),
           ...inBothLanguages('register', { element: <RegisterRoute />, loader: guestLoader, action: registerAction }),
           { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },

@@ -1,14 +1,13 @@
-import express, { Router } from 'express'
+import { Router } from 'express'
 import type { ProductChanges } from '../../repositories/products.ts'
 import { removeProductImage, setProductImage } from '../../services/productImages.ts'
 import { addProduct, changeProduct, getAdminProduct, getAdminProducts } from '../../services/products.ts'
 import { getStockHistory, MANUAL_REASONS, recordStock } from '../../services/stock.ts'
+import { readImageFile } from '../imageFile.ts'
 import { getId, isId, isObject, parseOptionalText, sendInvalidRequest } from '../parse.ts'
 
 const MAX_DESCRIPTION_LENGTH = 500
 const MAX_NOTE_LENGTH = 200
-// nginx has the same limit, in admin/nginx.conf
-const readImageFile = express.raw({ type: 'image/*', limit: '8mb' })
 
 /** Checks the shape only. Whether the price is allowed is the service's decision. */
 function parseProductChanges(body: Record<string, unknown>): ProductChanges | null {
@@ -74,7 +73,7 @@ productRoutes.post('/:id/stock', async (req, res) => {
   res.status(201).json({ product: await getAdminProduct(productId) })
 })
 
-// The file is the whole body. Whether it really is an image is the service's decision
+// Whether it really is an image is the service's decision
 productRoutes.put('/:id/image', readImageFile, async (req, res) => {
   const id = getId(req)
   const file: unknown = req.body

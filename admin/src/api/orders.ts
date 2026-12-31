@@ -1,9 +1,9 @@
 import { request } from './client.ts'
 
 export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
-export type PaymentMethod = 'cash' | 'transfer'
-/** new: nobody confirmed them yet. active: being worked on, until they are delivered. */
-export type OrderGroup = 'new' | 'active' | 'delivered' | 'cancelled'
+export type PaymentMethod = 'cash' | 'instapay' | 'wallet'
+/** new: nobody confirmed them yet. active: being worked on. receipts: the customer says the money was sent. */
+export type OrderGroup = 'new' | 'active' | 'receipts' | 'delivered' | 'cancelled'
 
 export type OrderSummary = {
   id: number
@@ -12,6 +12,8 @@ export type OrderSummary = {
   contactName: string
   paymentMethod: PaymentMethod
   paidAt: string | null
+  /** When the customer sent a picture of the transfer */
+  receiptAt: string | null
   /** In piasters, like every amount here */
   total: number
   itemCount: number
@@ -36,16 +38,23 @@ export type Order = Omit<OrderSummary, 'itemCount'> & {
   items: OrderItem[]
 }
 
-export type PendingSummary = { count: number; latestId: number | null }
+/** What waits for the admin. It is different after every new order and every new receipt. */
+export type OrdersSummary = {
+  pending: { count: number; latestId: number | null }
+  receipts: { count: number; latestAt: string | null }
+}
 
 export async function getOrders(group: OrderGroup, page: number) {
   return (await request(`/admin/orders?group=${group}&page=${page}`)) as { orders: OrderSummary[]; hasMore: boolean }
 }
 
-export async function getPendingSummary(): Promise<PendingSummary> {
-  const { pending } = (await request('/admin/orders/summary')) as { pending: PendingSummary }
-  return pending
+export async function getSummary(): Promise<OrdersSummary> {
+  return (await request('/admin/orders/summary')) as OrdersSummary
 }
+
+/** The address changes with every new receipt, so the page never shows an old one. */
+export const getReceiptUrl = ({ id, receiptAt }: { id: number; receiptAt: string }) =>
+  `/api/admin/orders/${id}/receipt?at=${encodeURIComponent(receiptAt)}`
 
 export async function getOrder(id: number): Promise<Order> {
   const { order } = (await request(`/admin/orders/${id}`)) as { order: Order }

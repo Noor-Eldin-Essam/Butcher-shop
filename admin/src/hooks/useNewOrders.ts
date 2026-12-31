@@ -1,26 +1,27 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { ApiError } from '../api/client.ts'
-import { getPendingSummary } from '../api/orders.ts'
-import type { PendingSummary } from '../api/orders.ts'
+import { getSummary } from '../api/orders.ts'
+import type { OrdersSummary } from '../api/orders.ts'
 
 /**
- * Asks for new orders all the time. When something is different from `pending`, which came with the page, the page
- * loads again, and `onNewOrder` runs if there is an order that was not there before.
+ * Asks for new orders and receipts all the time. When something is different from `summary`, which came with the page,
+ * the page loads again, and `onNewOrder` runs if there is an order that was not there before.
  */
-export function useNewOrders(pending: PendingSummary, onNewOrder: () => void) {
+export function useNewOrders(summary: OrdersSummary, onNewOrder: () => void) {
+  const { latestId } = summary.pending
   const { revalidate } = useRevalidator()
   const [isConnected, setIsConnected] = useState(true)
-  const newestSeen = useRef(pending.latestId ?? 0)
+  const newestSeen = useRef(latestId ?? 0)
   const isAsking = useRef(false)
 
   const ask = useEffectEvent(async () => {
     if (isAsking.current) return
     isAsking.current = true
     try {
-      const { count, latestId } = await getPendingSummary()
+      const latest = await getSummary()
       setIsConnected(true)
-      if (!isConnected || count !== pending.count || latestId !== pending.latestId) await revalidate()
+      if (!isConnected || JSON.stringify(latest) !== JSON.stringify(summary)) await revalidate()
     } catch (error) {
       if (error instanceof ApiError) setIsConnected(false)
       // The session has ended. Loading the page again leads to the login page
@@ -38,12 +39,11 @@ export function useNewOrders(pending: PendingSummary, onNewOrder: () => void) {
 
   const announce = useEffectEvent(onNewOrder)
   useEffect(() => {
-    const latestId = pending.latestId ?? 0
-    if (latestId > newestSeen.current) {
+    if (latestId !== null && latestId > newestSeen.current) {
       newestSeen.current = latestId
       announce()
     }
-  }, [pending.latestId])
+  }, [latestId])
 
   return { isConnected }
 }

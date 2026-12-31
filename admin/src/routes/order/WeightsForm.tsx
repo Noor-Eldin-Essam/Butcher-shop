@@ -8,8 +8,10 @@ import { WEIGHT_FIELD } from './actions.ts'
 import type { weightsAction } from './actions.ts'
 import styles from './WeightsForm.module.css'
 
+type WeightsFormProps = { items: OrderItem[]; isWeighed: boolean; hasReceipt: boolean }
+
 /** The weight of each item after cutting. Saving works out the total again. */
-export function WeightsForm({ items, isWeighed }: { items: OrderItem[]; isWeighed: boolean }) {
+export function WeightsForm({ items, isWeighed, hasReceipt }: WeightsFormProps) {
   // A fetcher, so its error stays here and does not mix with the error of the step under it
   const { Form, data, state } = useFetcher<typeof weightsAction>()
   const isSaving = state !== 'idle'
@@ -37,6 +39,7 @@ export function WeightsForm({ items, isWeighed }: { items: OrderItem[]; isWeighe
         </Field>
       ))}
       {unusual && <input type="hidden" name="unusual" value={unusual} />}
+      {hasReceipt && <p>العميل بعت إيصال بالمبلغ الحالي. لو غيّرت الأوزان، كلّمه عشان الفرق.</p>}
       <FormError code={isSaving ? undefined : data?.error} />
       <div>
         <Button type="submit" look={isWeighed && !unusual ? 'quiet' : 'main'} disabled={isSaving}>

@@ -10,6 +10,8 @@ export type CurrentOrder = { order: OrderRow; stockGrams: Map<number, number> }
 export type OrderChange = {
   status?: OrderStatus
   paidAt?: Date
+  receiptFile?: string
+  receiptAt?: Date
   total?: number
   items?: { id: number; actualGrams: number; lineTotal: number }[]
   /** Plus back into the stock, minus out of it. Each one is recorded with this order */

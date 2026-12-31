@@ -18,6 +18,7 @@ const STATUS: Record<BusinessErrorCode, number> = {
   invalid_image: 422,
   invalid_email: 400,
   invalid_phone: 400,
+  invalid_wallet_number: 400,
   invalid_password: 400,
   email_taken: 409,
   settings_incomplete: 409,

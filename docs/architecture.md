@@ -46,6 +46,7 @@ flowchart LR
 | `/api/auth/*` | الدخول والخروج، مشترك بين التطبيقين |
 | `/api/store/*` | المتجر |
 | `/api/images/*` | صور الأصناف، للكل |
+| `/api/store/orders/:id/receipt` و`/api/admin/orders/:id/receipt` | إيصال التحويل، لصاحب الأوردر والأدمن بس |
 | `/api/admin/*` | لوحة الإدارة، وكل اللي تحته محتاج رول `admin` |
 
 ## هيكلة الكود

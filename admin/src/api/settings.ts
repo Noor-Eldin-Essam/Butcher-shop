@@ -7,8 +7,10 @@ export type Settings = {
   deliveryAreaAr: string | null
   deliveryAreaEn: string | null
   contactPhone: string | null
-  transferAccount: string | null
-  transferName: string | null
+  instapayAccount: string | null
+  instapayName: string | null
+  walletNumber: string | null
+  walletName: string | null
 }
 
 export async function getSettings(): Promise<Settings> {

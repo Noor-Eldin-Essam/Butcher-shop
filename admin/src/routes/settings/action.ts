@@ -25,8 +25,10 @@ export async function saveSettingsAction({ request }: ActionFunctionArgs) {
       deliveryAreaAr: readText(form, 'deliveryAreaAr'),
       deliveryAreaEn: readText(form, 'deliveryAreaEn'),
       contactPhone: readText(form, 'contactPhone'),
-      transferAccount: readText(form, 'transferAccount'),
-      transferName: readText(form, 'transferName'),
+      instapayAccount: readText(form, 'instapayAccount'),
+      instapayName: readText(form, 'instapayName'),
+      walletNumber: readText(form, 'walletNumber'),
+      walletName: readText(form, 'walletName'),
     })
     return { error: undefined }
   } catch (error) {

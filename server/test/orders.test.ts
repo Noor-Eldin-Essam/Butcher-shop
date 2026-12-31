@@ -34,8 +34,10 @@ const openShop = {
   deliveryAreaAr: 'المعادي',
   deliveryAreaEn: 'Maadi',
   contactPhone: '01000000000',
-  transferAccount: null as string | null,
-  transferName: null,
+  instapayAccount: null as string | null,
+  instapayName: null,
+  walletNumber: null as string | null,
+  walletName: null,
 }
 const closedShop = { ...openShop, acceptingOrders: false, deliveryFee: null, contactPhone: null }
 
@@ -85,7 +87,7 @@ test('a new shop is closed, and refuses orders', async () => {
     deliveryAreaAr: null,
     deliveryAreaEn: null,
     contactPhone: null,
-    canPayByTransfer: false,
+    paymentMethods: ['cash'],
   })
   await refuses(order({ items: [{ productId: 1, grams: 250 }] }), 409, { error: 'orders_closed' })
 })
@@ -257,9 +259,12 @@ inOpenShop('a customer can have three pending orders, even when sending four at 
 })
 
 inOpenShop('a closed shop refuses orders, and transfer needs somewhere to send the money', async () => {
-  await refuses(order({ paymentMethod: 'transfer' }), 409, { error: 'payment_unavailable' })
-  await prisma.shopSettings.update({ where: { id: 1 }, data: { transferAccount: 'shop@instapay' } })
-  assert.equal((await order({ paymentMethod: 'transfer' })).status, 201)
+  await refuses(order({ paymentMethod: 'instapay' }), 409, { error: 'payment_unavailable' })
+  await prisma.shopSettings.update({ where: { id: 1 }, data: { instapayAccount: 'shop@instapay' } })
+  assert.equal((await order({ paymentMethod: 'instapay' })).status, 201)
+  // Each kind of transfer has its own account
+  await refuses(order({ paymentMethod: 'wallet' }), 409, { error: 'payment_unavailable' })
+  await refuses(order({ paymentMethod: 'transfer' }), 400, { error: 'invalid_request' })
 
   await prisma.shopSettings.update({ where: { id: 1 }, data: { acceptingOrders: false } })
   await refuses(order(), 409, { error: 'orders_closed' })
@@ -270,15 +275,15 @@ inOpenShop('only the admin sees and changes the settings', async () => {
     await refuses(call('GET', '/admin/settings', undefined, who), status, { error })
     await refuses(call('PUT', '/admin/settings', openShop, who), status, { error })
   }
-  const saved = { ...openShop, deliveryFee: 0, contactPhone: '02 2345-6789', transferAccount: 'shop@instapay' }
+  const saved = { ...openShop, deliveryFee: 0, contactPhone: '02 2345-6789', instapayAccount: 'shop@instapay' }
   const { status, body } = await call('PUT', '/admin/settings', saved, 'admin')
   assert.deepEqual([status, body.settings], [200, { ...saved, contactPhone: '0223456789' }])
   assert.deepEqual((await call('GET', '/admin/settings', undefined, 'admin')).body, body)
 
   // The store learns that transfer is possible, but not where to
   const store = JSON.stringify((await call('GET', '/store/settings')).body)
-  assert.match(store, /"canPayByTransfer":true/)
-  assert.doesNotMatch(store, /instapay/)
+  assert.match(store, /"paymentMethods":\["cash","instapay"\]/)
+  assert.doesNotMatch(store, /shop@instapay/)
 })
 
 inOpenShop('the shop cannot open without a delivery fee and a phone number', async () => {
@@ -286,9 +291,10 @@ inOpenShop('the shop cannot open without a delivery fee and a phone number', asy
   await refuses(save({ deliveryFee: null }), 409, { error: 'settings_incomplete' })
   await refuses(save({ contactPhone: ' ' }), 409, { error: 'settings_incomplete' })
   await refuses(save({ contactPhone: '123' }), 400, { error: 'invalid_phone' })
+  await refuses(save({ walletNumber: '0223456789' }), 400, { error: 'invalid_wallet_number' })
   for (const deliveryFee of [-1, 0.5, 100_001]) await refuses(save({ deliveryFee }), 400, { error: 'invalid_price' })
   await refuses(save({ acceptingOrders: 'yes' }), 400, { error: 'invalid_request' })
-  await refuses(save({ transferName: undefined }), 400, { error: 'invalid_request' })
+  await refuses(save({ instapayName: undefined }), 400, { error: 'invalid_request' })
   assert.equal((await save({ ...closedShop })).status, 200)
 
   // The database refuses it too, and a second row

@@ -53,7 +53,7 @@ beforeEach(async () => {
   await prisma.product.updateMany({ data: { stockGrams: STOCK } })
   await prisma.shopSettings.update({
     where: { id: 1 },
-    data: { acceptingOrders: true, deliveryFee: 5000, contactPhone: '01000000000', transferAccount: 'shop@instapay', transferName: 'كيلو وربع' },
+    data: { acceptingOrders: true, deliveryFee: 5000, contactPhone: '01000000000', instapayAccount: 'shop@instapay', instapayName: 'كيلو وربع', walletNumber: '01011112222', walletName: null },
   })
 })
 
@@ -127,7 +127,7 @@ test('when the customer cancels while the shop confirms, only one of them succee
 })
 
 test('where to transfer is shown from the weighing until the money arrives', async () => {
-  const order = await placeOrder('transfer')
+  const order = await placeOrder('instapay')
   const weigh = () => call('PUT', `/admin/orders/${order.id}/weights`, { weights: [{ itemId: order.items[0]?.id, grams: 1300 }], isConfirmed: false }, 'admin')
   await move(order.id, 'pending', 'confirmed')
   await move(order.id, 'confirmed', 'preparing')
@@ -145,12 +145,12 @@ test('where to transfer is shown from the weighing until the money arrives', asy
 })
 
 test('a cash or cancelled order never shows where to transfer', async () => {
-  for (const paymentMethod of ['cash', 'transfer']) {
+  for (const paymentMethod of ['cash', 'wallet']) {
     const order = await placeOrder(paymentMethod)
     await move(order.id, 'pending', 'confirmed')
     await move(order.id, 'confirmed', 'preparing')
     await call('PUT', `/admin/orders/${order.id}/weights`, { weights: [{ itemId: order.items[0]?.id, grams: 1250 }], isConfirmed: false }, 'admin')
-    if (paymentMethod === 'transfer') await call('POST', `/admin/orders/${order.id}/cancel`, {}, 'admin')
+    if (paymentMethod === 'wallet') await call('POST', `/admin/orders/${order.id}/cancel`, {}, 'admin')
     assert.equal((await read(order.id)).transfer, null)
   }
 })

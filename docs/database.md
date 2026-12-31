@@ -86,8 +86,10 @@ erDiagram
     text contact_phone
     text address
     text notes
-    payment_method payment_method "cash | transfer"
+    payment_method payment_method "cash | instapay | wallet"
     timestamptz paid_at "null until paid"
+    text receipt_file "picture of the transfer, null until sent"
+    timestamptz receipt_at
     int delivery_fee "copied at purchase"
     int total "items + delivery, smallest currency unit"
     timestamptz created_at
@@ -115,8 +117,10 @@ erDiagram
     text delivery_area_ar
     text delivery_area_en
     text contact_phone
-    text transfer_account
-    text transfer_name
+    text instapay_account
+    text instapay_name
+    text wallet_number
+    text wallet_name
     timestamptz updated_at
   }
 ```
