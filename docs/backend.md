@@ -18,6 +18,7 @@ flowchart LR
 | Repositories | `server/src/repositories/` | القراءة والكتابة في الداتابيز بأسماء مفهومة، زي `findAvailableProducts` | قواعد بيزنس |
 | Data | `server/src/data/` و`server/prisma/` | الاتصال بالداتابيز، والـ schema، والـ migrations | أي حاجة تانية |
 
+- `server/src/app.ts` بيجمّع الـ routes، و`server/src/index.ts` بيشغّل السيرفر بس، عشان الاختبارات تستخدم التطبيق من غير ما تشغّله.
 - الملفات جوه كل طبقة باسم الدومين: `routes/products.ts` ← `services/products.ts` ← `repositories/products.ts`.
 - الحماية (تسجيل الدخول والرول) في `server/src/middleware/`، وبتتطبق على مجموعة routes كاملة.
 - الـ service بيرمي خطأ بيزنس له اسم، والـ middleware بيحوّله لكود HTTP في مكان واحد.
@@ -33,4 +34,4 @@ flowchart LR
 3. أي تغيير في الجداول بيبقى migration جديدة، والـ SQL بتاعها بيتراجع قبل ما تتعتمد. قواعد Prisma والجداول في [database.md](database.md).
 4. كل endpoint تحت `/api/admin` محمية بالرول، حسب [authentication.md](authentication.md).
 5. الردود والـ logs ما بيطلعش فيها بيانات حساسة زي `password_hash`.
-6. كل قاعدة بيزنس أو قيد في الداتابيز له اختبار، بما فيه حالة الرفض.
+6. كل قاعدة بيزنس أو قيد في الداتابيز له اختبار، بما فيه حالة الرفض. الاختبارات في `server/test/`، وكل ملف بياخد داتابيز مؤقتة بـ `useTestDatabase`.

@@ -1,6 +1,6 @@
 # T01: أساس الداتابيز وجداول الكتالوج
 
-**الحالة:** `todo`
+**الحالة:** `implemented`
 **المواصفات:** [product.md](../product.md)، [database.md](../database.md)، [backend.md](../backend.md)
 
 ## بنبني إيه؟
@@ -33,15 +33,23 @@
 
 ## خطوات الشغل
 
-- [ ] إضافة `prisma` و`@prisma/client` و`@prisma/adapter-pg` بالإصدار 7.10.1، ومراجعة نتيجة `npm audit` (وقت التجربة ظهر 4 تنبيهات high في مكتبات أداة Prisma نفسها).
-- [ ] كتابة الجداول التلاتة في `server/prisma/schema.prisma` زي الـ ERD، وتوليد الـ client في `server/src/data/generated/` من غير رفعه على Git.
-- [ ] توليد أول migration في `server/prisma/migrations/`، وإضافة شروط `price_per_kg > 0` و`stock_grams >= 0` ليها، ومراجعة الـ SQL.
-- [ ] اتصال الداتابيز في `server/src/data/client.ts` بدل `server/src/db.ts`.
-- [ ] نقل فحص `/api/health` على الطبقات الأربعة، كأول مثال للهيكلة.
-- [ ] تعديل `server/Dockerfile` وأوامر `package.json`: توليد الـ client وقت الـ build، وتطبيق الـ migrations قبل تشغيل السيرفر في التطوير والإنتاج.
-- [ ] أمر `npm run db:seed` في `server/prisma/seed.ts`، بأسماء باللغتين، وفيه صنف خلصان وصنف مخفي عشان الحالتين يتجربوا. وتشغيله أكتر من مرة ما بيكررش البيانات.
-- [ ] اختبارات القيود في `server/test/`، وتشغيلها في GitHub Actions على PostgreSQL حقيقي.
-- [ ] إضافة الأوامر الجديدة في `README.md`.
+- [x] إضافة `prisma` و`@prisma/client` و`@prisma/adapter-pg` بالإصدار 7.10.1، ومراجعة نتيجة `npm audit` (وقت التجربة ظهر 4 تنبيهات high في مكتبات أداة Prisma نفسها).
+- [x] كتابة الجداول التلاتة في `server/prisma/schema.prisma` زي الـ ERD، وتوليد الـ client في `server/src/data/generated/` من غير رفعه على Git.
+- [x] توليد أول migration في `server/prisma/migrations/`، وإضافة شروط `price_per_kg > 0` و`stock_grams >= 0` ليها، ومراجعة الـ SQL.
+- [x] اتصال الداتابيز في `server/src/data/client.ts` بدل `server/src/db.ts`.
+- [x] نقل فحص `/api/health` على الطبقات الأربعة، كأول مثال للهيكلة.
+- [x] تعديل `server/Dockerfile` وأوامر `package.json`: توليد الـ client وقت الـ build، وتطبيق الـ migrations قبل تشغيل السيرفر في التطوير والإنتاج.
+- [x] أمر `npm run db:seed` في `server/prisma/seed.ts`، بأسماء باللغتين، وفيه صنف خلصان وصنف مخفي عشان الحالتين يتجربوا. وتشغيله أكتر من مرة ما بيكررش البيانات.
+- [x] اختبارات القيود في `server/test/`، وتشغيلها في GitHub Actions على PostgreSQL حقيقي.
+- [x] إضافة الأوامر الجديدة في `README.md`.
+
+**اختلافات عن الخطة:**
+
+- تنبيهات `npm audit` اتحلت: مكتبتين تبع أداة Prisma اتثبتوا على إصدارات مُصلّحة بـ `overrides` في `package.json`. يتشالوا لما Prisma تحدّثهم.
+- `server/src/app.ts` اتفصل عن `index.ts`، عشان الاختبارات تستخدم التطبيق من غير ما تشغّل السيرفر.
+- OpenSSL اتضاف للـ image، لأن Prisma محتاجاه.
+- حجم image السيرفر زاد من 235 لحوالي 700 ميجا، لأن أداة Prisma بقت جواها.
+- migration فاشلة على الإنتاج بتوقف حتى الإصدار القديم. الحل اتجرّب واتكتب في [README](../../README.md).
 
 ## معايير القبول
 
@@ -69,3 +77,5 @@
 | 2026-12-31 | - | `todo` | الخطة اتكتبت بـ Drizzle. |
 | 2026-12-31 | `todo` | `todo` | الخطة اتعدلت: Prisma بدل Drizzle بطلب صاحب المشروع، وهيكلة الباك اند 4 طبقات، والتمبلت الجديد. Prisma 7.10.1 اتجرّب في فولدر مؤقت ونجح. |
 | 2026-12-31 | `todo` | `todo` | الأسماء والوصف بقوا باللغتين، بعد قرار إن المتجر بالعربي والإنجليزي (وقت تخطيط عرض المتجر). |
+| 2026-12-31 | `todo` | `in-progress` | صاحب المشروع وافق على الخطة بالافتراضيات، والتنفيذ بدأ. |
+| 2026-12-31 | `in-progress` | `implemented` | الـ lint والأنواع والـ build ناجحين من نسخة نظيفة، و9 اختبارات ناجحة على PostgreSQL 19، و`npm audit` من غير تنبيهات. image الإنتاج اتجرّبت على داتابيز فاضية، ومع إعادة التشغيل و migration فاشلة. الـ pipeline لسه ما اشتغلش على GitHub. |
