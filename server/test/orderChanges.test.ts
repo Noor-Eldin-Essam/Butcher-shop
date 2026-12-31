@@ -68,7 +68,7 @@ async function placeOrder(paymentMethod = 'cash', withSteak = false): Promise<Or
     items,
     contactName: 'منى',
     contactPhone: '01012345678',
-    address: '12 شارع 9، المعادي',
+    address: { area: 'المعادي', street: 'شارع 9', building: '12' },
     paymentMethod,
     expectedTotal: 50000 * items.length + 5000,
   }, 'customer')

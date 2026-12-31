@@ -1,6 +1,8 @@
 import { prisma } from '../data/client.ts'
 import type { Prisma } from '../data/generated/client.ts'
 import type { OrderStatus, PaymentMethod } from '../data/generated/enums.ts'
+import { rememberAddress } from './addresses.ts'
+import type { SavedAddressParts } from './addresses.ts'
 import type { Settings } from './settings.ts'
 
 export const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
@@ -8,7 +10,7 @@ export const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
 export type NewOrder = {
   contactName: string
   contactPhone: string
-  address: string
+  address: SavedAddressParts
   notes: string | null
   paymentMethod: PaymentMethod
   deliveryFee: number
@@ -38,14 +40,14 @@ const findProducts = (tx: Transaction, ids: number[]) =>
   tx.product.findMany({ where: { id: { in: ids } }, include: { category: true, variant: true } })
 
 /**
- * Saves an order, takes its weights from the stock and records why, all or nothing. `decide` turns the facts into the
+ * Saves an order and its address, takes its weights from the stock and records why, all or nothing. `decide` turns the facts into the
  * order, or throws to refuse it. If this customer already made an order with this request id, returns that one.
  */
 export function createOrder(
-  request: { userId: number; requestId: string; productIds: number[] },
+  request: { userId: number; requestId: string; productIds: number[]; maxSavedAddresses: number },
   decide: (facts: OrderFacts) => NewOrder,
 ) {
-  const { userId, requestId, productIds } = request
+  const { userId, requestId, productIds, maxSavedAddresses } = request
   return prisma.$transaction(
     async (tx) => {
       // One order at a time per customer, so the same request twice and the limit on pending orders both hold
@@ -58,14 +60,14 @@ export function createOrder(
 
       // Always in the order of the id, so two orders for the same products cannot wait for each other
       await tx.$queryRaw`SELECT id FROM products WHERE id = ANY(${productIds}) ORDER BY id FOR NO KEY UPDATE`
-      const { items, ...details } = decide({
+      const { items, address, ...details } = decide({
         settings: await tx.shopSettings.findUniqueOrThrow({ where: { id: 1 } }),
         pendingCount: await tx.order.count({ where: { userId, status: 'pending' } }),
         products: await findProducts(tx, productIds),
       })
 
       const order = await tx.order.create({
-        data: { ...details, userId, requestId, items: { create: items } },
+        data: { ...details, ...address, userId, requestId, items: { create: items } },
         include: itemsInOrder,
       })
       for (const { productId, requestedGrams } of items) {
@@ -80,6 +82,7 @@ export function createOrder(
           reason: 'sale' as const,
         })),
       })
+      await rememberAddress(tx, userId, address, maxSavedAddresses)
       return order
     },
     // Orders for the same product wait in line, so a busy moment needs more than the default 2 and 5 seconds

@@ -47,7 +47,7 @@ async function addOrder({ actualGrams = 1250, ...changes }: Changes = {}): Promi
   const names = { categoryNameAr: 'أنجوس', categoryNameEn: 'Angus', variantNameAr: 'مفروم', variantNameEn: 'Mince' }
   const order = await prisma.order.create({
     data: {
-      userId: users.mona, requestId: randomUUID(), contactName: 'منى', contactPhone: '01012345678', address: '12 شارع 9',
+      userId: users.mona, requestId: randomUUID(), contactName: 'منى', contactPhone: '01012345678', street: '12 شارع 9',
       status: 'preparing', paymentMethod: 'instapay', deliveryFee: 5000, total: 55000, ...changes,
       items: { create: { ...names, productId, pricePerKg: 40000, requestedGrams: 1250, actualGrams, lineTotal: 50000 } },
     },

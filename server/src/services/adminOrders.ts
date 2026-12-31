@@ -1,5 +1,6 @@
 import { findOrder, findOrders, findOrdersWithNewReceipt, findPendingSummary, findReceiptSummary } from '../repositories/orders.ts'
 import type { OrderRow } from '../repositories/orders.ts'
+import { getAddress } from './address.ts'
 import { BusinessError } from './errors.ts'
 import { cancelOrder, markPaid, moveOrder, recordActualWeights } from './orderChanges.ts'
 import type { ActualWeights } from './orderChanges.ts'
@@ -22,7 +23,7 @@ const toAdminOrder = (order: OrderRow) => ({
   createdAt: order.createdAt,
   contactName: order.contactName,
   contactPhone: order.contactPhone,
-  address: order.address,
+  address: getAddress(order),
   notes: order.notes,
   paymentMethod: order.paymentMethod,
   paidAt: order.paidAt,

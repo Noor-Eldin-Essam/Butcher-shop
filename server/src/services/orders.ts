@@ -1,5 +1,7 @@
 import { createOrder, findCustomerOrder, findCustomerOrders } from '../repositories/orders.ts'
 import type { NewOrder, OrderFacts, OrderRow } from '../repositories/orders.ts'
+import { cleanAddress, getAddress } from './address.ts'
+import type { Address } from './address.ts'
 import { BusinessError } from './errors.ts'
 import { cleanName } from './names.ts'
 import { normalizePhone } from './phone.ts'
@@ -16,7 +18,8 @@ const MAX_ITEM_GRAMS = 50_000
 const MAX_ITEMS = 20
 const MAX_PENDING_ORDERS = 3
 const MAX_NAME_LENGTH = 80
-const MIN_ADDRESS_LENGTH = 10
+// Home, work and family. The one that was not used for the longest time makes room
+const MAX_SAVED_ADDRESSES = 5
 
 export type OrderRequest = {
   userId: number
@@ -24,7 +27,7 @@ export type OrderRequest = {
   items: { productId: number; grams: number }[]
   contactName: string
   contactPhone: string
-  address: string
+  address: Address
   notes: string | null
   paymentMethod: PaymentMethod
   /** The total the customer saw. Only compared with ours, never used as a price */
@@ -37,7 +40,7 @@ const toCustomerOrder = (order: OrderRow) => ({
   createdAt: order.createdAt,
   contactName: order.contactName,
   contactPhone: order.contactPhone,
-  address: order.address,
+  address: getAddress(order),
   notes: order.notes,
   paymentMethod: order.paymentMethod,
   paidAt: order.paidAt,
@@ -114,12 +117,12 @@ export async function placeOrder(request: OrderRequest): Promise<CustomerOrder> 
   const contactName = cleanName(request.contactName, MAX_NAME_LENGTH)
   const contactPhone = normalizePhone(request.contactPhone)
   if (contactPhone === null) throw new BusinessError('invalid_phone')
-  if (request.address.length < MIN_ADDRESS_LENGTH) throw new BusinessError('invalid_address')
+  const address = cleanAddress(request.address)
 
-  const { userId, requestId, items, address } = request
+  const { userId, requestId, items } = request
   const productIds = items.map(({ productId }) => productId)
   const decide = decideOrder(request, { contactName, contactPhone, address })
-  return toCustomerOrder(await createOrder({ userId, requestId, productIds }, decide))
+  return toCustomerOrder(await createOrder({ userId, requestId, productIds, maxSavedAddresses: MAX_SAVED_ADDRESSES }, decide))
 }
 
 /** `page` starts from 1. */
