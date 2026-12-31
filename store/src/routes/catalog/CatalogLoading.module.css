@@ -1,0 +1,12 @@
+/* A fast answer does not need a flash of text first */
+.loading {
+  padding-block: var(--space-8);
+  color: var(--color-steel);
+  animation: appear 0s 0.3s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

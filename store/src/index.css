@@ -1,0 +1,93 @@
+/* The brand. Every colour, font and size in the app comes from here. */
+:root {
+  /* Glazed wall tiles, the enamel of a shop scale, and the ink of the meat stamp */
+  --color-tile: #114b4a;
+  --color-tile-dark: #0c3938;
+  --color-tile-line: #1d5f5d;
+  --color-porcelain: #eaf0ef;
+  --color-enamel: #ffffff;
+  --color-ink: #162726;
+  --color-steel: #4f6260;
+  --color-steel-light: #a9b8b6;
+  /* The inspector's ink: the stamp on the meat, the main button and what is sold out */
+  --color-stamp: #a3123a;
+  --color-stamp-dark: #7f0c2c;
+  --color-stamp-tint: #fbe9ee;
+
+  --font-body: 'Alexandria Variable', system-ui, sans-serif;
+  /* The shop's name and its stamp only */
+  --font-brand: 'Rakkas', var(--font-body);
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-heading: 1.1875rem;
+  --text-title: 1.625rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --page-width: 76rem;
+  --page-padding: clamp(1rem, 4vw, 2.5rem);
+
+  --radius: 0.5rem;
+  --focus-ring: 3px solid color-mix(in srgb, var(--color-tile) 55%, transparent);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-porcelain);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.7;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+h2 {
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+a {
+  color: var(--color-tile);
+}
+
+fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}

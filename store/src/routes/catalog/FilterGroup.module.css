@@ -1,0 +1,49 @@
+.group legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-weight: 600;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.options label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-steel-light);
+  border-radius: 99rem;
+  background: var(--color-enamel);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.options label:hover {
+  border-color: var(--color-tile);
+}
+
+.options label:has(:checked) {
+  border-color: var(--color-tile);
+  background: var(--color-tile);
+  color: var(--color-enamel);
+}
+
+.options label:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The whole label is the button. The input stays there for the keyboard and screen readers */
+.options input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}

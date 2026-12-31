@@ -1,0 +1,30 @@
+.stamp {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  inline-size: 11.5rem;
+  block-size: 7rem;
+  padding: var(--space-2) var(--space-4);
+  border: 6px double currentcolor;
+  border-radius: 50%;
+  color: var(--color-stamp);
+  font-family: var(--font-brand);
+  line-height: 1.15;
+  text-align: center;
+  opacity: 0.85;
+  rotate: -9deg;
+}
+
+.shop {
+  font-size: var(--text-small);
+}
+
+/* Two lines are what fits inside the oval */
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 1.75rem;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
