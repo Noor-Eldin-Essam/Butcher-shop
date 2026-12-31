@@ -12,6 +12,7 @@ export function DashboardLayout() {
         <nav className={styles.nav} aria-label="القايمة الرئيسية">
           <NavLink to="/products">الأصناف</NavLink>
           <NavLink to="/catalog-lists">الأنواع والتقطيعات</NavLink>
+          <NavLink to="/customers">العملاء</NavLink>
         </nav>
         <Form method="post" action="/logout" className={styles.account}>
           <span className={styles.email} dir="ltr">

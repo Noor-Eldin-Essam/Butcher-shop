@@ -4,6 +4,11 @@ import { changeListAction, saveNamesAction } from './routes/catalog-lists/action
 import { CatalogListsRoute } from './routes/catalog-lists/CatalogListsRoute.tsx'
 import { catalogListsLoader } from './routes/catalog-lists/loader.ts'
 import { NamesDialog } from './routes/catalog-lists/NamesDialog.tsx'
+import { resetPasswordAction } from './routes/customers/actions.ts'
+import { CUSTOMERS_ROUTE } from './routes/customers/routeId.ts'
+import { CustomersRoute } from './routes/customers/CustomersRoute.tsx'
+import { customersLoader } from './routes/customers/loader.ts'
+import { ResetPasswordDialog } from './routes/customers/ResetPasswordDialog.tsx'
 import { DashboardError } from './routes/dashboard/DashboardError.tsx'
 import { DashboardLayout } from './routes/dashboard/DashboardLayout.tsx'
 import { DashboardLoading } from './routes/dashboard/DashboardLoading.tsx'
@@ -59,6 +64,13 @@ export const router = createBrowserRouter([
               { path: ':list/new', element: <NamesDialog />, action: saveNamesAction },
               { path: ':list/:id', element: <NamesDialog />, action: saveNamesAction },
             ],
+          },
+          {
+            id: CUSTOMERS_ROUTE,
+            path: 'customers',
+            element: <CustomersRoute />,
+            loader: customersLoader,
+            children: [{ path: ':id/reset-password', element: <ResetPasswordDialog />, action: resetPasswordAction }],
           },
           { path: '*', element: <NotFoundRoute /> },
         ],
