@@ -8,7 +8,7 @@
 | [T02](T02-admin-login.md) | دخول الأدمن | `verified` | 2026-12-31 |
 | [T03](T03-admin-catalog.md) | إدارة الكتالوج والستوك | `verified` | 2026-12-31 |
 | [T04](T04-store-catalog.md) | عرض الكتالوج في المتجر | `verified` | 2026-12-31 |
-| [T05](T05-product-images.md) | صور الأصناف | `implemented` | 2026-12-31 |
+| [T05](T05-product-images.md) | صور الأصناف | `verified` | 2026-12-31 |
 | [T06](T06-customer-accounts.md) | حساب العميل | `todo` | 2026-12-31 |
 | [T07](T07-cart-and-checkout.md) | السلة وإنشاء الأوردر | `todo` | 2026-12-31 |
 | [T08](T08-admin-orders.md) | إدارة الأوردرات | `todo` | 2026-12-31 |
