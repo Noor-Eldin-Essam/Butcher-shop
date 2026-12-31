@@ -1,11 +1,12 @@
 import { useLayoutEffect } from 'react'
-import { Outlet } from 'react-router'
+import type { ReactNode } from 'react'
+import type { User } from '../api/auth.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
 import { Header } from './Header.tsx'
-import styles from './StoreLayout.module.css'
+import styles from './StoreFrame.module.css'
 
-/** Around every page: the header, and the language of the document itself. */
-export function StoreLayout() {
+/** Around every page: the header, and the language of the document itself. The user is undefined until it is known. */
+export function StoreFrame({ user, children }: { user?: User | null; children: ReactNode }) {
   const { language, texts } = useLanguage()
 
   // <html> and the title are outside React. Before the first paint, or /en would start from the right for a moment
@@ -17,10 +18,8 @@ export function StoreLayout() {
 
   return (
     <>
-      <Header />
-      <main className={styles.page}>
-        <Outlet />
-      </main>
+      <Header user={user} />
+      <main className={styles.page}>{children}</main>
     </>
   )
 }

@@ -1,0 +1,12 @@
+.search {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) auto;
+  justify-content: start;
+  align-items: end;
+  gap: var(--space-3);
+  margin-block-end: var(--space-8);
+}
+
+.search button {
+  min-block-size: 3rem;
+}

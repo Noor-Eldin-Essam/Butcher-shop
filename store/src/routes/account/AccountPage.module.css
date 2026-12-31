@@ -1,0 +1,30 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 27rem;
+  margin-inline: auto;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.card form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.intro {
+  margin-block-start: calc(-1 * var(--space-4));
+  color: var(--color-steel);
+}
+
+.footer {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline: var(--space-6);
+}

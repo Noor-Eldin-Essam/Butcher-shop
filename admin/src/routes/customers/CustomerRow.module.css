@@ -1,0 +1,47 @@
+.row {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4);
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--color-porcelain);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.contact span {
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
+
+.action {
+  margin-block-start: var(--space-2);
+}
+
+@media (min-width: 52rem) {
+  .row {
+    grid-template: 'name action' 'contact action' 'date action' / 1fr auto;
+  }
+
+  .action {
+    grid-area: action;
+    align-self: center;
+    margin: 0;
+  }
+}

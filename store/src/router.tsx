@@ -1,28 +1,58 @@
-import { createBrowserRouter } from 'react-router'
-import { StoreLayout } from './components/StoreLayout.tsx'
-import { CatalogError } from './routes/catalog/CatalogError.tsx'
-import { CatalogLoading } from './routes/catalog/CatalogLoading.tsx'
+import { createBrowserRouter, redirect } from 'react-router'
+import type { NonIndexRouteObject } from 'react-router'
+import { LoadError } from './components/LoadError.tsx'
+import { Loading } from './components/Loading.tsx'
+import { StoreFrame } from './components/StoreFrame.tsx'
+import { getHomePath } from './i18n/language.ts'
+import { loginAction, logoutAction, registerAction } from './routes/account/actions.ts'
+import { guestLoader } from './routes/account/loader.ts'
+import { LoginRoute } from './routes/account/LoginRoute.tsx'
+import { RegisterRoute } from './routes/account/RegisterRoute.tsx'
 import { CatalogRoute } from './routes/catalog/CatalogRoute.tsx'
-import { catalogLoader, shouldReloadCatalog } from './routes/catalog/loader.ts'
+import { catalogLoader } from './routes/catalog/loader.ts'
+import { layoutLoader } from './routes/layout/loader.ts'
+import { StoreLayout } from './routes/layout/StoreLayout.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
+import { reloadUnlessFiltering } from './routes/shouldReload.ts'
+
+/** The same page twice: "/login" and "/en/login". */
+const inBothLanguages = (path: string, route: NonIndexRouteObject): NonIndexRouteObject[] => [
+  { ...route, path },
+  { ...route, path: `en/${path}` },
+]
 
 export const router = createBrowserRouter([
   {
     element: <StoreLayout />,
+    loader: layoutLoader,
+    shouldRevalidate: reloadUnlessFiltering,
+    hydrateFallbackElement: (
+      <StoreFrame>
+        <Loading />
+      </StoreFrame>
+    ),
     children: [
       {
-        // One page for both addresses, so switching the language keeps the catalog that is already loaded
-        element: <CatalogRoute />,
-        loader: catalogLoader,
-        shouldRevalidate: shouldReloadCatalog,
-        errorElement: <CatalogError />,
-        hydrateFallbackElement: <CatalogLoading />,
+        // An error in a page leaves the header in place
+        errorElement: <LoadError />,
         children: [
-          { index: true, element: null },
-          { path: 'en', element: null },
+          {
+            // One page for both addresses, so switching the language keeps the catalog that is already loaded
+            element: <CatalogRoute />,
+            loader: catalogLoader,
+            shouldRevalidate: reloadUnlessFiltering,
+            children: [
+              { index: true, element: null },
+              { path: 'en', element: null },
+            ],
+          },
+          ...inBothLanguages('login', { element: <LoginRoute />, loader: guestLoader, action: loginAction }),
+          ...inBothLanguages('register', { element: <RegisterRoute />, loader: guestLoader, action: registerAction }),
+          { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },
+          { path: 'en/logout', loader: () => redirect(getHomePath('en')), action: logoutAction },
+          { path: '*', element: <NotFoundRoute /> },
         ],
       },
-      { path: '*', element: <NotFoundRoute /> },
     ],
   },
 ])

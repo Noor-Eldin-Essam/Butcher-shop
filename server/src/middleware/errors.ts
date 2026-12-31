@@ -16,6 +16,10 @@ const STATUS: Record<BusinessErrorCode, number> = {
   insufficient_stock: 409,
   list_changed: 409,
   invalid_image: 422,
+  invalid_email: 400,
+  invalid_phone: 400,
+  invalid_password: 400,
+  email_taken: 409,
 }
 
 /** The status Express gives a request it could not read, such as broken JSON or a body that is too large. */

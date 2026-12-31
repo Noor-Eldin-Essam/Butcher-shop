@@ -1,3 +1,5 @@
+import { request } from './client.ts'
+
 export type CatalogItem = { slug: string; nameAr: string; nameEn: string }
 
 export type Product = {
@@ -15,9 +17,6 @@ export type Product = {
 
 export type Catalog = { categories: CatalogItem[]; variants: CatalogItem[]; products: Product[] }
 
-/** Throws when the server cannot be reached or fails. */
 export async function getCatalog(signal: AbortSignal): Promise<Catalog> {
-  const response = await fetch('/api/store/catalog', { signal })
-  if (!response.ok) throw new Error(`The catalog did not load: ${response.status}`)
-  return (await response.json()) as Catalog
+  return (await request('/store/catalog', { signal })) as Catalog
 }

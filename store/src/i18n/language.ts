@@ -12,4 +12,7 @@ export function getOtherLanguagePath(pathname: string): string {
   return pathname.replace(ENGLISH_PATH, '').replace(/^[\\/]*/, '/')
 }
 
+/** "/login" is "/en/login" in English. */
+export const localizePath = (path: string, language: Language) => (language === 'en' ? `/en${path}` : path)
+
 export const getHomePath = (language: Language) => (language === 'en' ? '/en' : '/')
