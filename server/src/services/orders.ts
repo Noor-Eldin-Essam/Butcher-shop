@@ -17,6 +17,8 @@ import { MIN_ORDER_GRAMS } from './stock.ts'
 const MAX_ITEM_GRAMS = 50_000
 const MAX_ITEMS = 20
 const MAX_PENDING_ORDERS = 3
+// Cancelled ones count, or ordering and cancelling could ring the shop's bell all day
+const MAX_ORDERS_PER_HOUR = 10
 const MAX_NAME_LENGTH = 80
 // Home, work and family. The one that was not used for the longest time makes room
 const MAX_SAVED_ADDRESSES = 5
@@ -74,11 +76,12 @@ function checkItems(items: OrderRequest['items']) {
 
 /** The rules that depend on what the shop has right now. The prices in the result are the shop's own. */
 function decideOrder(request: OrderRequest, delivery: Pick<NewOrder, 'contactName' | 'contactPhone' | 'address'>) {
-  return ({ settings, pendingCount, products }: OrderFacts): NewOrder => {
+  return ({ settings, pendingCount, recentCount, products }: OrderFacts): NewOrder => {
     const { deliveryFee } = settings
     if (!settings.acceptingOrders || deliveryFee === null) throw new BusinessError('orders_closed')
     if (!isPaymentAvailable(settings, request.paymentMethod)) throw new BusinessError('payment_unavailable')
     if (pendingCount >= MAX_PENDING_ORDERS) throw new BusinessError('too_many_pending')
+    if (recentCount >= MAX_ORDERS_PER_HOUR) throw new BusinessError('too_many_attempts')
 
     const forSale = new Map(products.filter(isProductVisible).map((product) => [product.id, product]))
     const lines = request.items.map(({ productId, grams }) => ({ productId, grams, product: forSale.get(productId) }))

@@ -10,6 +10,8 @@ import { storeRoutes } from './routes/store/index.ts'
 
 export const app = express()
 
+app.disable('x-powered-by')
+
 // Two proxies stand in front in production, Traefik then nginx. req.ip is the address that reached Traefik.
 app.set('trust proxy', 2)
 

@@ -7,6 +7,8 @@ import type { Settings } from './settings.ts'
 
 export const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
 
+const HOUR_MS = 60 * 60 * 1000
+
 export type NewOrder = {
   contactName: string
   contactPhone: string
@@ -31,6 +33,8 @@ export type NewOrder = {
 export type OrderFacts = {
   settings: Settings
   pendingCount: number
+  /** In the last hour, with the cancelled ones */
+  recentCount: number
   products: Awaited<ReturnType<typeof findProducts>>
 }
 
@@ -40,8 +44,9 @@ const findProducts = (tx: Transaction, ids: number[]) =>
   tx.product.findMany({ where: { id: { in: ids } }, include: { category: true, variant: true } })
 
 /**
- * Saves an order and its address, takes its weights from the stock and records why, all or nothing. `decide` turns the facts into the
- * order, or throws to refuse it. If this customer already made an order with this request id, returns that one.
+ * Saves an order and its address, takes its weights from the stock and records why, all or nothing. `decide` turns the
+ * facts into the order, or throws to refuse it. If this customer already made an order with this request id, returns
+ * that one.
  */
 export function createOrder(
   request: { userId: number; requestId: string; productIds: number[]; maxSavedAddresses: number },
@@ -63,6 +68,7 @@ export function createOrder(
       const { items, address, ...details } = decide({
         settings: await tx.shopSettings.findUniqueOrThrow({ where: { id: 1 } }),
         pendingCount: await tx.order.count({ where: { userId, status: 'pending' } }),
+        recentCount: await tx.order.count({ where: { userId, createdAt: { gt: new Date(Date.now() - HOUR_MS) } } }),
         products: await findProducts(tx, productIds),
       })
 

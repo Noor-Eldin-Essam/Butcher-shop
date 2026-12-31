@@ -42,7 +42,7 @@
 
 **الحماية والسرعة**
 
-- [ ] `store/nginx.conf` و`admin/nginx.conf`: ‏headers الأمان، وgzip، وcache طويل لملفات `assets` ومن غير cache لـ `index.html`.
+- [ ] `store/nginx.conf` و`admin/nginx.conf`: ‏gzip (الـ headers اتعملت في T14)، وcache طويل لملفات `assets` ومن غير cache لـ `index.html`.
 - [ ] حد حجم ملفات الـ logs لكل خدمة في `docker-compose.yml`.
 - [ ] `noindex` للوحة الإدارة، وعنوان ووصف وصورة مشاركة للمتجر.
 

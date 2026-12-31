@@ -36,6 +36,7 @@ before(async () => {
 })
 
 beforeEach(async () => {
+  await prisma.stockMovement.deleteMany()
   await prisma.order.deleteMany()
   await rm(join(uploads, 'receipts'), { recursive: true, force: true })
 })
@@ -150,4 +151,11 @@ test('the admin is told about receipts until the transfer is marked, or the orde
     assert.equal((await fetch(`${url}/api/admin/orders/${action}`, options)).status, 200)
   }
   assert.equal((await getSummary()).count, 0)
+})
+
+test('a flood of pictures from one account is stopped, and others are not', async () => {
+  const [id, file] = [await addOrder(), await picture(10, 10)]
+  const answers = await Promise.all(Array.from({ length: 30 }, () => send(id, file, 'omar')))
+  assert.ok(answers.filter(({ status }) => status === 429).length >= 10)
+  assert.equal((await send(id, file)).status, 200)
 })

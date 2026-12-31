@@ -5,6 +5,7 @@ services:
   db:
     image: postgres:19
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-butcher}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
@@ -22,7 +23,9 @@ services:
   server:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-server:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     init: true
+    cap_drop: [ALL]
     environment:
       PORT: 4000
       PGHOST: db
@@ -49,6 +52,7 @@ services:
   store:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-store:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     networks: [default, traefik-proxy]
     labels:
       - traefik.enable=true
@@ -63,6 +67,7 @@ services:
   admin:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-admin:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    security_opt: [no-new-privileges:true]
     networks: [default, traefik-proxy]
     labels:
       - traefik.enable=true

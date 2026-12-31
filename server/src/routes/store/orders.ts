@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { limitRequests } from '../../middleware/limits.ts'
 import {
   cancelCustomerOrder,
   getCustomerOrder,
@@ -53,6 +54,13 @@ function parseOrder(body: unknown): Omit<OrderRequest, 'userId'> | null {
   return { requestId, items, contactName, contactPhone, address, notes, paymentMethod, expectedTotal }
 }
 
+// Each picture is work for the server, also one that is refused
+const limitReceipts = limitRequests({
+  windowMs: 60 * 60 * 1000,
+  limit: 20,
+  keyGenerator: (_req, res) => String(getUserId(res)),
+})
+
 export const orderRoutes = Router()
 
 orderRoutes.post('/', async (req, res) => {
@@ -71,6 +79,7 @@ orderRoutes.post('/:id/cancel', async (req, res) => {
   res.json({ order: await cancelCustomerOrder(getId(req), getUserId(res)) })
 })
 
+orderRoutes.put('/:id/receipt', limitReceipts)
 orderRoutes.put('/:id/receipt', readImageFile, async (req, res) => {
   const [id, userId] = [getId(req), getUserId(res)]
   const file: unknown = req.body

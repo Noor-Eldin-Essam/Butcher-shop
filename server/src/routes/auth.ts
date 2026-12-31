@@ -1,36 +1,27 @@
 import { Router } from 'express'
-import type { RequestHandler, Response } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import type { Response } from 'express'
 import { getSessionToken, requireRole, SESSION_COOKIE, sessionCookieOptions } from '../middleware/auth.ts'
+import { limitRequests } from '../middleware/limits.ts'
 import { getSessionUser, logIn, logOut, register, SESSION_LIFETIME_MS } from '../services/auth.ts'
 import type { App } from '../services/auth.ts'
-import { BusinessError } from '../services/errors.ts'
 import { isObject, sendInvalidRequest } from './parse.ts'
 
 export const authRoutes = Router()
 
-const refuseTooManyAttempts: RequestHandler = (_req, _res, next) => next(new BusinessError('too_many_attempts'))
-
 // Counts failed logins per address. Our own failures (5xx) do not count, or an outage would lock the owner out.
-const limitFailedLogins = rateLimit({
+const limitFailedLogins = limitRequests({
   windowMs: 15 * 60 * 1000,
   limit: 5,
   skipSuccessfulRequests: true,
   requestWasSuccessful: (_req, res) => res.statusCode < 400 || res.statusCode >= 500,
-  standardHeaders: false,
-  legacyHeaders: false,
-  handler: refuseTooManyAttempts,
 })
 
 // Counts new accounts, and emails that turn out to have one. A typo creates nothing and tells nothing, so it is free.
-const limitRegistrations = rateLimit({
+const limitRegistrations = limitRequests({
   windowMs: 60 * 60 * 1000,
   limit: 5,
   skipFailedRequests: true,
   requestWasSuccessful: (_req, res) => res.statusCode < 400 || res.statusCode === 409,
-  standardHeaders: false,
-  legacyHeaders: false,
-  handler: refuseTooManyAttempts,
 })
 
 const isApp = (value: unknown): value is App => value === 'store' || value === 'admin'

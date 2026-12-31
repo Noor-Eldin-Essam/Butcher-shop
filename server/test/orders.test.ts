@@ -270,6 +270,18 @@ inOpenShop('an address is saved with its order, once, for its own customer', asy
   assert.equal((await call('GET', '/store/addresses')).status, 401)
 })
 
+inOpenShop('ordering and cancelling again and again has a limit', async () => {
+  const orderAndCancel = async () => {
+    const { status } = await order({ items: [{ productId: products.mince, grams: 250 }], expectedTotal: 15000 })
+    await prisma.order.updateMany({ data: { status: 'cancelled' } })
+    return status
+  }
+  for (let count = 0; count < 10; count++) assert.equal(await orderAndCancel(), 201)
+  assert.equal(await orderAndCancel(), 429)
+  await prisma.order.updateMany({ data: { createdAt: new Date(Date.now() - 61 * 60 * 1000) } })
+  assert.equal(await orderAndCancel(), 201)
+})
+
 inOpenShop('two orders at the same moment save the same address once', async () => {
   const answers = await Promise.all([order(), order(), order()])
   assert.deepEqual(answers.map(({ status }) => status), [201, 201, 201])
