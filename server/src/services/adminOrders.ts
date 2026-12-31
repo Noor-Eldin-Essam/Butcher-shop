@@ -3,8 +3,7 @@ import type { OrderRow } from '../repositories/orders.ts'
 import { BusinessError } from './errors.ts'
 import { cancelOrder, markPaid, moveOrder, recordActualWeights } from './orderChanges.ts'
 import type { ActualWeights, OrderStatus } from './orderChanges.ts'
-
-const PAGE_SIZE = 30
+import { loadPage } from './pages.ts'
 
 /** How the admin looks at orders: what waits for an answer, what is being worked on, and what is over. */
 const GROUPS: Record<string, OrderStatus[]> = {
@@ -40,11 +39,11 @@ const toAdminOrder = (order: OrderRow) => ({
 
 /** `page` starts from 1. */
 export async function getOrderPage(group: string, page: number) {
-  // One more than is shown, to know whether there is a next page
-  const found = await findOrders({ statuses: GROUPS[group] ?? [], skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE + 1 })
+  const statuses = GROUPS[group] ?? []
+  const { rows, hasMore } = await loadPage(page, (range) => findOrders(statuses, range))
   return {
-    hasMore: found.length > PAGE_SIZE,
-    orders: found.slice(0, PAGE_SIZE).map((order) => ({
+    hasMore,
+    orders: rows.map((order) => ({
       id: order.id,
       status: order.status,
       createdAt: order.createdAt,

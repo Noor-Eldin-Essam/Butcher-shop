@@ -1,8 +1,14 @@
 import { Router } from 'express'
-import { getCustomerOrder, PAYMENT_METHODS, placeOrder } from '../../services/orders.ts'
+import {
+  cancelCustomerOrder,
+  getCustomerOrder,
+  getCustomerOrders,
+  PAYMENT_METHODS,
+  placeOrder,
+} from '../../services/orders.ts'
 import type { OrderRequest } from '../../services/orders.ts'
 import { getUserId } from '../currentUser.ts'
-import { getId, isId, isObject, parseOptionalText, sendInvalidRequest } from '../parse.ts'
+import { getId, isId, isObject, parseOptionalText, parsePage, sendInvalidRequest } from '../parse.ts'
 
 const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
 const MAX_ADDRESS_LENGTH = 300
@@ -40,6 +46,16 @@ orderRoutes.post('/', async (req, res) => {
   const order = parseOrder(req.body)
   if (!order) return sendInvalidRequest(res)
   res.status(201).json({ order: await placeOrder({ ...order, userId: getUserId(res) }) })
+})
+
+orderRoutes.get('/', async (req, res) => {
+  const page = parsePage(req.query.page)
+  if (page === null) return sendInvalidRequest(res)
+  res.json(await getCustomerOrders(getUserId(res), page))
+})
+
+orderRoutes.post('/:id/cancel', async (req, res) => {
+  res.json({ order: await cancelCustomerOrder(getId(req), getUserId(res)) })
 })
 
 orderRoutes.get('/:id', async (req, res) => {

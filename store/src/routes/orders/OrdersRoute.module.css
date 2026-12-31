@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

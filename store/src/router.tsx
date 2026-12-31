@@ -18,8 +18,11 @@ import { checkoutLoader } from './routes/checkout/loader.ts'
 import { layoutLoader } from './routes/layout/loader.ts'
 import { StoreLayout } from './routes/layout/StoreLayout.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
+import { cancelOrderAction } from './routes/order/action.ts'
 import { orderLoader } from './routes/order/loader.ts'
 import { OrderRoute } from './routes/order/OrderRoute.tsx'
+import { ordersLoader } from './routes/orders/loader.ts'
+import { OrdersRoute } from './routes/orders/OrdersRoute.tsx'
 import { reloadUnlessFiltering } from './routes/shouldReload.ts'
 
 /** The same page twice: "/login" and "/en/login". */
@@ -60,7 +63,8 @@ export const router = createBrowserRouter([
             action: checkoutAction,
             shouldRevalidate: reloadUnlessServerDown,
           }),
-          ...inBothLanguages('orders/:id', { element: <OrderRoute />, loader: orderLoader }),
+          ...inBothLanguages('orders', { element: <OrdersRoute />, loader: ordersLoader }),
+          ...inBothLanguages('orders/:id', { element: <OrderRoute />, loader: orderLoader, action: cancelOrderAction }),
           ...inBothLanguages('login', { element: <LoginRoute />, loader: guestLoader, action: loginAction }),
           ...inBothLanguages('register', { element: <RegisterRoute />, loader: guestLoader, action: registerAction }),
           { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },

@@ -1,11 +1,13 @@
-import { createOrder, findCustomerOrder } from '../repositories/orders.ts'
+import { createOrder, findCustomerOrder, findCustomerOrders } from '../repositories/orders.ts'
 import type { NewOrder, OrderFacts, OrderRow } from '../repositories/orders.ts'
 import { BusinessError } from './errors.ts'
 import { cleanName } from './names.ts'
 import { normalizePhone } from './phone.ts'
+import { cancelOwnOrder, isWeighed } from './orderChanges.ts'
+import { loadPage } from './pages.ts'
 import { getLineTotal, getOrderTotal } from './pricing.ts'
 import { isProductVisible } from './products.ts'
-import { canPayByTransfer } from './settings.ts'
+import { canPayByTransfer, getTransferDetails } from './settings.ts'
 import { MIN_ORDER_GRAMS } from './stock.ts'
 
 // Nobody pays before delivery, so these limits keep made-up orders from emptying the shop
@@ -39,6 +41,7 @@ const toCustomerOrder = (order: OrderRow) => ({
   address: order.address,
   notes: order.notes,
   paymentMethod: order.paymentMethod,
+  paidAt: order.paidAt,
   deliveryFee: order.deliveryFee,
   total: order.total,
   items: order.items.map((item) => ({
@@ -49,6 +52,7 @@ const toCustomerOrder = (order: OrderRow) => ({
     variantNameEn: item.variantNameEn,
     pricePerKg: item.pricePerKg,
     requestedGrams: item.requestedGrams,
+    actualGrams: item.actualGrams,
     lineTotal: item.lineTotal,
   })),
 })
@@ -120,8 +124,23 @@ export async function placeOrder(request: OrderRequest): Promise<CustomerOrder> 
   return toCustomerOrder(await createOrder({ userId, requestId, productIds }, decide))
 }
 
-export async function getCustomerOrder(id: number, userId: number): Promise<CustomerOrder> {
+/** `page` starts from 1. */
+export async function getCustomerOrders(userId: number, page: number) {
+  const { rows, hasMore } = await loadPage(page, (range) => findCustomerOrders(userId, range))
+  return { orders: rows.map(toCustomerOrder), hasMore }
+}
+
+/** The amount is known only after weighing. A transfer made before that would be too much or too little. */
+const isTransferDue = (order: OrderRow) =>
+  order.paymentMethod === 'transfer' && order.status !== 'cancelled' && !order.paidAt && isWeighed(order)
+
+/** `transfer` is where to send the money, once it is time to. */
+export async function getCustomerOrder(id: number, userId: number) {
   const order = await findCustomerOrder(id, userId)
   if (!order) throw new BusinessError('not_found')
-  return toCustomerOrder(order)
+  return { ...toCustomerOrder(order), transfer: isTransferDue(order) ? await getTransferDetails() : null }
+}
+
+export async function cancelCustomerOrder(id: number, userId: number): Promise<CustomerOrder> {
+  return toCustomerOrder(await cancelOwnOrder(id, userId))
 }

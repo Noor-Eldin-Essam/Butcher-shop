@@ -1,0 +1,65 @@
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  color: var(--color-steel);
+}
+
+/* The line to the next step */
+.steps li:not(:last-child)::after {
+  position: absolute;
+  inset-block: calc(50% + 0.75rem) calc(-50% + 0.75rem);
+  inset-inline-start: calc(0.75rem - 1px);
+  border-inline-start: 2px solid var(--color-steel-light);
+  content: '';
+}
+
+.steps li[data-done]:not(:last-child)::after {
+  border-color: var(--color-tile);
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 2px solid var(--color-steel-light);
+  border-radius: 50%;
+  font-size: var(--text-small);
+  line-height: 1;
+}
+
+.steps li[data-done] {
+  color: var(--color-ink);
+}
+
+.steps li[data-done] .mark {
+  border-color: var(--color-tile);
+  background: var(--color-tile);
+  color: var(--color-enamel);
+}
+
+.steps li[aria-current] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.steps li[aria-current]:not([data-done]) .mark {
+  border: 0.45rem solid var(--color-stamp);
+}
+
+.done {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+  font-weight: 400;
+}

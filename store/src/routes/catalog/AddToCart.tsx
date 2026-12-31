@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getLineTotal } from '../../cart/cart.ts'
 import { Button } from '../../components/Button.tsx'
 import { ButtonLink } from '../../components/ButtonLink.tsx'
+import { focus } from '../../components/focus.ts'
 import { WeightPicker } from '../../components/WeightPicker.tsx'
 import { useCart } from '../../hooks/useCart.ts'
 import { useLanguage } from '../../hooks/useLanguage.ts'
@@ -10,7 +11,6 @@ import { localizePath } from '../../i18n/language.ts'
 import styles from './AddToCart.module.css'
 
 const FIRST_GRAMS = 1000
-const focus = (element: HTMLElement | null) => element?.focus()
 
 /** Choosing a weight and what it costs. Once the product is in the cart, the weight here is the one in the cart. */
 export function AddToCart({ productId, name, pricePerKg }: { productId: number; name: string; pricePerKg: number }) {

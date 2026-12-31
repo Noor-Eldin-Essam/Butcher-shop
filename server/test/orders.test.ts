@@ -128,10 +128,13 @@ inOpenShop('an order takes its weight from the stock, with a movement that point
 
 inOpenShop('an order stays as it was when the product and the settings change', async () => {
   const { body } = await order()
+  const read = async () => (await call('GET', `/store/orders/${body.order.id}`, undefined, 'mona')).body.order
+  const asOrdered = await read()
+  assert.equal(asOrdered.total, 55000)
   await prisma.product.update({ where: { id: products.mince }, data: { pricePerKg: 99900 } })
   await prisma.category.updateMany({ data: { nameAr: 'اسم جديد' } })
   await prisma.shopSettings.update({ where: { id: 1 }, data: { deliveryFee: 9900 } })
-  assert.deepEqual((await call('GET', `/store/orders/${body.order.id}`, undefined, 'mona')).body, body)
+  assert.deepEqual(await read(), asOrdered)
 })
 
 inOpenShop('the price is always ours, whatever the request says', async () => {

@@ -24,6 +24,9 @@ export function AccountMenu({ user }: { user: User | null }) {
       <span className={styles.greeting}>
         {texts.loggedInAs} <bdi>{user.name}</bdi>
       </span>
+      <Link className={styles.accountButton} to={localizePath('/orders', language)}>
+        {texts.myOrders}
+      </Link>
       <button type="submit" className={styles.accountButton}>
         {texts.logOut}
       </button>

@@ -25,6 +25,12 @@ export async function changeShopSettings(input: Settings): Promise<Settings> {
   return updateSettings({ ...input, contactPhone })
 }
 
+/** Where to send the money. Null when the shop has stopped taking transfers. */
+export async function getTransferDetails() {
+  const { transferAccount, transferName } = await findSettings()
+  return transferAccount === null ? null : { account: transferAccount, name: transferName }
+}
+
 /** What customers need before they order. The transfer account is shown only on an order that is paid that way. */
 export async function getStoreSettings() {
   const settings = await findSettings()

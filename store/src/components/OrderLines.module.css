@@ -25,3 +25,9 @@
 .price {
   white-space: nowrap;
 }
+
+.note {
+  display: block;
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}

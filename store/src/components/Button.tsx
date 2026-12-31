@@ -1,6 +1,9 @@
 import type { ComponentProps } from 'react'
 import styles from './Button.module.css'
 
-export function Button({ type = 'button', ...props }: Omit<ComponentProps<'button'>, 'className'>) {
-  return <button type={type} className={styles.button} {...props} />
+type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & { quiet?: boolean }
+
+/** A quiet one is for what matters less than the page's main button. */
+export function Button({ type = 'button', quiet = false, ...props }: ButtonProps) {
+  return <button type={type} className={quiet ? styles.quiet : styles.button} {...props} />
 }

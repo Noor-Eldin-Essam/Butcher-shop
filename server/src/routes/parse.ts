@@ -27,3 +27,11 @@ export function parseOptionalText(value: unknown, maxLength: number): string | n
 export function sendInvalidRequest(res: Response): void {
   res.status(400).json({ error: 'invalid_request' })
 }
+
+const MAX_PAGE = 10_000
+
+/** The page of a list, from the address. The first one when it does not say, and null when it is not a page. */
+export function parsePage(value: unknown): number | null {
+  const page = Number(value ?? 1)
+  return Number.isInteger(page) && page >= 1 && page <= MAX_PAGE ? page : null
+}
