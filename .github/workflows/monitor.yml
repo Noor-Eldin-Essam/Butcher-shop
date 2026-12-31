@@ -1,0 +1,25 @@
+name: Monitor
+
+# GitHub sends an email when this fails. It also turns the schedule off after 60 days without a commit (see README)
+on:
+  schedule:
+    # Not on the hour, when GitHub is busiest and may skip runs
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    # Skipped until the VPS is configured
+    if: vars.HOSTINGER_VM_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: deploy/monitor.sh
+        env:
+          HOSTINGER_API_KEY: ${{ secrets.HOSTINGER_API_KEY }}
+          HOSTINGER_VM_ID: ${{ vars.HOSTINGER_VM_ID }}
+          DOMAIN: ${{ vars.DOMAIN }}

@@ -1,0 +1,10 @@
+.page,
+.page section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.page {
+  gap: var(--space-6);
+  max-inline-size: 40rem;
+}

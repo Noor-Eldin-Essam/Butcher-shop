@@ -3,6 +3,7 @@ import type { NonIndexRouteObject } from 'react-router'
 import { LoadError } from './components/LoadError.tsx'
 import { Loading } from './components/Loading.tsx'
 import { StoreFrame } from './components/StoreFrame.tsx'
+import { INFO_PAGES } from './i18n/info.ts'
 import { getHomePath } from './i18n/language.ts'
 import {
   forgotPasswordAction,
@@ -23,6 +24,8 @@ import { catalogLoader } from './routes/catalog/loader.ts'
 import { checkoutAction, reloadUnlessServerDown } from './routes/checkout/action.ts'
 import { CheckoutRoute } from './routes/checkout/CheckoutRoute.tsx'
 import { checkoutLoader } from './routes/checkout/loader.ts'
+import { InfoRoute } from './routes/info/InfoRoute.tsx'
+import { infoLoader } from './routes/info/loader.ts'
 import { layoutLoader } from './routes/layout/loader.ts'
 import { StoreLayout } from './routes/layout/StoreLayout.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
@@ -82,6 +85,10 @@ export const router = createBrowserRouter([
             action: forgotPasswordAction,
           }),
           ...inBothLanguages('reset-password', { element: <ResetPasswordRoute />, action: resetPasswordAction }),
+          ...INFO_PAGES.flatMap((page) =>
+            // The key makes each one a page of its own, that starts at the top
+            inBothLanguages(page, { element: <InfoRoute key={page} page={page} />, loader: infoLoader }),
+          ),
           { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },
           { path: 'en/logout', loader: () => redirect(getHomePath('en')), action: logoutAction },
           { path: '*', element: <NotFoundRoute /> },

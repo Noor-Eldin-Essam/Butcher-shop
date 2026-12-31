@@ -89,6 +89,8 @@ export const ar = {
   callShop: 'كلّم المحل:',
   itemsTotal: 'اللحمة',
   delivery: 'التوصيل',
+  deliveryPrice: 'سعر التوصيل:',
+  aboutShop: 'عن المحل',
   deliveryArea: 'بنوصّل لـ:',
   estimatedTotal: 'الإجمالي التقريبي',
   estimateNote: 'السعر ده تقريبي. بنوزن اللحمة بعد التقطيع، والسعر النهائي على الوزن الفعلي: ممكن يزيد أو يقل شوية.',

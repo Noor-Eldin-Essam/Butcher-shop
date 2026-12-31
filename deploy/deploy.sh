@@ -6,6 +6,8 @@
 #           IMAGE_PREFIX, IMAGE_TAG
 # Optional: DOMAIN (without it, the free srvXXXX.hstgr.cloud address is used)
 #           SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM (without them, no emails)
+#           BACKUP_S3_ENDPOINT, BACKUP_S3_REGION, BACKUP_S3_BUCKET, BACKUP_S3_KEY_ID, BACKUP_S3_SECRET,
+#           BACKUP_PASSWORD (without them, no backups)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,6 +28,17 @@ if [ -n "${SMTP_HOST:-}" ]; then
   if [[ $SMTP_PASSWORD =~ [^A-Za-z0-9._-] ]]; then
     echo "::error::SMTP_PASSWORD can have English letters, digits, dots and dashes only, without spaces"; exit 1
   fi
+fi
+
+if [ -n "${BACKUP_S3_BUCKET:-}" ]; then
+  for name in BACKUP_S3_ENDPOINT BACKUP_S3_KEY_ID BACKUP_S3_SECRET BACKUP_PASSWORD; do
+    [ -n "${!name:-}" ] || { echo "::error::BACKUP_S3_BUCKET is set, but $name is not"; exit 1; }
+  done
+  if [[ $BACKUP_S3_SECRET$BACKUP_PASSWORD =~ [^A-Za-z0-9+/=._-] ]]; then
+    echo "::error::BACKUP_S3_SECRET or BACKUP_PASSWORD has a character that does not survive the environment file"; exit 1
+  fi
+else
+  echo "::warning::There are no backups: BACKUP_S3_BUCKET is not set (see README). Set it before the first real order"
 fi
 
 vm_id=${HOSTINGER_VM_ID#srv}
@@ -143,8 +156,14 @@ SMTP_HOST=${SMTP_HOST:-}
 SMTP_PORT=${SMTP_PORT:-}
 SMTP_USER=${SMTP_USER:-}
 SMTP_PASSWORD=${SMTP_PASSWORD:-}
-MAIL_FROM=${MAIL_FROM:-}"
-wait_running "$project" 4 "butcher-shop-server:$IMAGE_TAG"
+MAIL_FROM=${MAIL_FROM:-}
+BACKUP_S3_ENDPOINT=${BACKUP_S3_ENDPOINT:-}
+BACKUP_S3_REGION=${BACKUP_S3_REGION:-}
+BACKUP_S3_BUCKET=${BACKUP_S3_BUCKET:-}
+BACKUP_S3_KEY_ID=${BACKUP_S3_KEY_ID:-}
+BACKUP_S3_SECRET=${BACKUP_S3_SECRET:-}
+BACKUP_PASSWORD=${BACKUP_PASSWORD:-}"
+wait_running "$project" 5 "butcher-shop-server:$IMAGE_TAG"
 
 wait_online "https://$store_domain/api/health"
 wait_online "https://$admin_domain/api/health"

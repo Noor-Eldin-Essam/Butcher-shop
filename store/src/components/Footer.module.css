@@ -1,0 +1,23 @@
+.footer {
+  background: var(--color-tile);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding: var(--space-4) var(--page-padding);
+}
+
+.links a {
+  display: grid;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--color-enamel);
+}
+
+.links :focus-visible {
+  outline-color: var(--color-enamel);
+}

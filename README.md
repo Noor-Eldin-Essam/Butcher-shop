@@ -26,6 +26,8 @@
 | `docker-compose.build.yml` | بناء الـ images، بيستخدمه GitHub Actions |
 | `deploy/traefik.yml` | البروكسي (Traefik): الدومينات و HTTPS |
 | `deploy/deploy.sh` | النشر على Hostinger والتأكد إنه نجح |
+| `deploy/monitor.sh` | بيتأكد إن الموقع شغال وكل الـ containers سليمة |
+| `backup/` | النسخ الاحتياطي والاسترجاع |
 | `.github/workflows/deploy.yml` | الـ pipeline |
 
 ## التطوير
@@ -120,13 +122,43 @@ npm run typecheck
 
    البورت 465 لوحده. لو الخدمة محتاجة غيره، حطه في المتغير `SMTP_PORT`.
 
-5. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
+5. شغّل النسخ الاحتياطي **قبل أول أوردر حقيقي**. محتاج خدمة تخزين متوافقة مع S3 (زي Cloudflare R2 أو Backblaze B2): اعمل فيها bucket خاص (private)، ومفتاح يقدر يقرا ويكتب ويمسح فيه بس. وبعدها، بقيم الخدمة بتاعتك:
+
+   ```bash
+   gh variable set BACKUP_S3_ENDPOINT
+   ```
+
+   ```bash
+   gh variable set BACKUP_S3_BUCKET
+   ```
+
+   ```bash
+   gh secret set BACKUP_S3_KEY_ID
+   ```
+
+   ```bash
+   gh secret set BACKUP_S3_SECRET
+   ```
+
+   لو الخدمة بتطلب region، حطها في المتغير `BACKUP_S3_REGION`. وآخر حاجة كلمة سر التشفير، الأمر ده بيعمل واحدة ويوريهالك:
+
+   ```bash
+   openssl rand -hex 24
+   ```
+
+   **احفظها عندك في مكان أمين الأول**، وبعدها حطها هنا. GitHub مش هيوريهالك تاني، ومن غيرها النسخ ما بتتفتحش:
+
+   ```bash
+   gh secret set BACKUP_PASSWORD
+   ```
+
+6. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
 
    ```bash
    gh variable set HOSTINGER_VM_ID --body 123456
    ```
 
-6. شغّل النشر:
+7. شغّل النشر:
 
    ```bash
    gh workflow run deploy.yml
@@ -141,6 +173,36 @@ npm run typecheck
 ```bash
 gh variable set DOMAIN --body example.com
 ```
+
+### النسخ الاحتياطي
+
+كل يوم 4 الفجر، ومع كل نشر، نسخة متشفّرة من الداتابيز والصور والإيصالات بتروح للتخزين. نسخ الداتابيز بتفضل 30 يوم. الأوامر دي على الـ VPS بـ SSH، من فولدر المشروع:
+
+| الأمر | بيعمل إيه |
+| --- | --- |
+| `docker compose exec backup restore list` | يعرض النسخ الموجودة |
+| `docker compose exec backup restore check` | يجرّب آخر نسخة في داتابيز مؤقتة ويقول فيها كام أوردر وعميل، من غير ما يلمس الشغال. اعملها كل شهر |
+| `docker compose exec backup backup once` | يعمل نسخة دلوقتي |
+
+للاسترجاع، على نفس السيرفر أو على سيرفر جديد اتنشر عليه بنفس إعدادات `BACKUP_`:
+
+```bash
+docker compose stop server
+```
+
+```bash
+docker compose run --rm --user 1000:1000 backup restore run
+```
+
+```bash
+docker compose start server
+```
+
+بياخد آخر نسخة، أو حط اسم نسخة من `restore list` في آخر الأمر. الداتابيز اللي كانت موجودة بتفضل باسم `before_restored_…`.
+
+### المراقبة
+
+`.github/workflows/monitor.yml` بيتأكد كل ربع ساعة تقريباً إن المتجر ولوحة الإدارة بيردّوا، وإن كل الـ containers سليمة. لو النسخ الاحتياطي وقف أكتر من 26 ساعة، بيتحسب مشكلة. GitHub بيبعت إيميل لو فشل، لصاحب آخر تعديل في الملف ده. وبيوقف المراقبة بعد 60 يوم من غير أي commit: ساعتها افتح الـ workflow في صفحة Actions ودوس Enable.
 
 ### ملاحظات
 
