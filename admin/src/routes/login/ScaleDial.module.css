@@ -1,0 +1,60 @@
+.dial {
+  display: block;
+  inline-size: 100%;
+  filter: drop-shadow(0 1rem 1.5rem rgb(0 0 0 / 0.28));
+}
+
+.rim {
+  fill: var(--color-steel-light);
+}
+
+.face {
+  fill: var(--color-enamel);
+}
+
+.kilo,
+.quarter {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+
+.quarter {
+  stroke-width: 2;
+}
+
+.number,
+.name {
+  fill: var(--color-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.number {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.name {
+  fill: var(--color-tile);
+  font-family: var(--font-brand);
+  font-size: 42px;
+}
+
+.needle {
+  fill: var(--color-stamp);
+  transform-origin: 160px 160px;
+  animation: weigh 1.1s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* From empty to the weight, a little past it, and back: how a spring scale settles */
+@keyframes weigh {
+  from {
+    rotate: -120deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle {
+    animation: none;
+  }
+}

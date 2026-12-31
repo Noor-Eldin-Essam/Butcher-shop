@@ -1,0 +1,111 @@
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+}
+
+.bar {
+  display: grid;
+  grid-template: 'brand account' 'nav nav' / 1fr auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tile);
+  color: var(--color-enamel);
+}
+
+.bar :focus-visible {
+  outline-color: var(--color-enamel);
+}
+
+.brand {
+  grid-area: brand;
+  font-family: var(--font-brand);
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+
+.nav {
+  grid-area: nav;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.nav a {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav a:hover {
+  background: var(--color-tile-line);
+}
+
+.nav a[aria-current='page'] {
+  background: var(--color-tile-dark);
+  font-weight: 600;
+}
+
+.account {
+  grid-area: account;
+}
+
+.email {
+  display: none;
+  overflow-wrap: anywhere;
+  font-size: var(--text-small);
+}
+
+.account button {
+  min-block-size: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-steel-light);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.account button:hover {
+  background: var(--color-tile-line);
+}
+
+.content {
+  padding: var(--space-8) var(--space-4);
+}
+
+@media (min-width: 52rem) {
+  .layout {
+    grid-template: 1fr / 15rem 1fr;
+  }
+
+  .bar {
+    grid-template: 'brand' 'nav' 1fr 'account' / 1fr;
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .brand {
+    padding-inline: var(--space-4);
+    font-size: 2.25rem;
+  }
+
+  .nav {
+    flex-direction: column;
+    align-self: start;
+  }
+
+  .account {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .email {
+    display: block;
+  }
+
+  .content {
+    padding: var(--space-12) var(--space-8);
+  }
+}

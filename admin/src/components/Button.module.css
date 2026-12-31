@@ -1,0 +1,19 @@
+.button {
+  min-block-size: 3rem;
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-stamp);
+  color: var(--color-enamel);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-stamp-dark);
+}
+
+.button:disabled {
+  background: var(--color-steel);
+  cursor: progress;
+}
