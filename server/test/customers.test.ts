@@ -116,16 +116,17 @@ test('refuses details that cannot be right, and says which', async () => {
   assert.equal(await prisma.user.count({ where: { email: 'wrong@example.com' } }), 0)
 })
 
-test('the sixth account in an hour from one address is refused, but typos do not count', async () => {
+test('the thirty-first account in an hour from one address is refused, but typos do not count', async () => {
   const address = { 'x-forwarded-for': newAddress() }
   const attempt = (email: string, changes = {}) => register({ email, ...changes }, address)
   for (let i = 0; i < 6; i++) assert.equal((await attempt('typo@example.com', { phone: '1' })).status, 400)
-  for (let i = 0; i < 4; i++) assert.equal((await attempt(`many${i}@example.com`)).status, 201)
+  const accounts = await Promise.all(Array.from({ length: 29 }, (_, i) => attempt(`many${i}@example.com`)))
+  assert.ok(accounts.every(({ status }) => status === 201))
   assert.equal((await attempt('many0@example.com')).status, 409)
-  const blocked = await attempt('many5@example.com')
+  const blocked = await attempt('many30@example.com')
   assert.equal(blocked.status, 429)
   assert.deepEqual(await blocked.json(), { error: 'too_many_attempts' })
-  assert.equal((await register({ email: 'many5@example.com' })).status, 201)
+  assert.equal((await register({ email: 'many30@example.com' })).status, 201)
 })
 
 test('the admin finds customers by name, email or phone', async () => {
