@@ -11,10 +11,14 @@ export function CartLink() {
   const { language, texts } = useLanguage()
 
   return (
-    <Link className={styles.button} to={localizePath('/cart', language)}>
+    <Link viewTransition className={styles.button} to={localizePath('/cart', language)}>
       <span>
         {texts.cart}
-        {items.length > 0 && <strong className={styles.count}>{formatCount(items.length, language)}</strong>}
+        {items.length > 0 && (
+          <strong key={items.length} className={styles.count}>
+            {formatCount(items.length, language)}
+          </strong>
+        )}
       </span>
     </Link>
   )

@@ -18,6 +18,27 @@
 
 .scale {
   inline-size: min(11rem, 50vw);
+  transform-origin: 50% -8rem;
+  animation: swing 2.6s ease-out;
+}
+
+/* It hangs, so it moves when somebody opens the shop */
+@keyframes swing {
+  0% {
+    rotate: 12deg;
+  }
+
+  25% {
+    rotate: -7deg;
+  }
+
+  50% {
+    rotate: 4deg;
+  }
+
+  75% {
+    rotate: -1.5deg;
+  }
 }
 
 .panel {

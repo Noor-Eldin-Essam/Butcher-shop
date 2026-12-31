@@ -5,7 +5,7 @@
 }
 
 .rim {
-  fill: var(--color-steel-light);
+  fill: var(--color-sign);
 }
 
 .face {
@@ -50,11 +50,5 @@
 @keyframes weigh {
   from {
     rotate: -120deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .needle {
-    animation: none;
   }
 }

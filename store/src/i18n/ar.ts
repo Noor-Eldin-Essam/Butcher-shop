@@ -51,6 +51,7 @@ export const ar = {
   newPasswordHint: '8 حروف أو أرقام على الأقل.',
 
   cart: 'السلة',
+  goToCart: 'للسلة',
   weight: 'الوزن',
   lessWeight: 'ربع كيلو أقل',
   moreWeight: 'ربع كيلو أكتر',

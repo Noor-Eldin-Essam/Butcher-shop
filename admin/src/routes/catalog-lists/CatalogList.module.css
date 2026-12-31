@@ -1,7 +1,9 @@
 .list {
   overflow: hidden;
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-enamel);
+  box-shadow: var(--shade-card);
+  animation: var(--animation-rise);
 }
 
 .list header {

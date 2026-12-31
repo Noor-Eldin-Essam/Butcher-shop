@@ -1,0 +1,54 @@
+.bar {
+  position: sticky;
+  z-index: 2;
+  inset-block-end: var(--space-4);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  max-inline-size: 30rem;
+  margin: var(--space-8) auto 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 99rem;
+  background: var(--color-tile);
+  box-shadow: 0 0.35rem 0 var(--color-tile-dark);
+  color: var(--color-enamel);
+  view-transition-name: cart-bar;
+  animation: arrive 0.6s var(--ease-spring);
+}
+
+.bar :focus-visible {
+  outline-color: var(--color-sign);
+}
+
+.bar a {
+  border-radius: 99rem;
+}
+
+.scale {
+  inline-size: 3.75rem;
+}
+
+.bar p {
+  display: grid;
+  line-height: 1.4;
+}
+
+.bar strong {
+  justify-self: start;
+  color: var(--color-sign);
+  font-size: var(--text-heading);
+  animation: bump 0.45s var(--ease-spring);
+}
+
+@keyframes arrive {
+  from {
+    translate: 0 8rem;
+  }
+}
+
+@keyframes bump {
+  from {
+    scale: 1.35;
+  }
+}

@@ -1,8 +1,8 @@
 import type { Order } from '../../api/orders.ts'
-import { OrderStatus } from '../../components/OrderStatus.tsx'
 import { useLanguage } from '../../hooks/useLanguage.ts'
 import { formatCount, formatDateTime } from '../../i18n/format.ts'
 import styles from './OrderHeading.module.css'
+import { StatusStamp } from './StatusStamp.tsx'
 
 export function OrderHeading({ id, status, createdAt }: Pick<Order, 'id' | 'status' | 'createdAt'>) {
   const { language, texts } = useLanguage()
@@ -17,7 +17,7 @@ export function OrderHeading({ id, status, createdAt }: Pick<Order, 'id' | 'stat
       </p>
       {/* The page updates by itself, so screen readers are told when this changes */}
       <div role="status" className={styles.status}>
-        <OrderStatus status={status} />
+        <StatusStamp status={status} />
         <p>{texts.orderStatusTexts[status]}</p>
       </div>
     </header>
