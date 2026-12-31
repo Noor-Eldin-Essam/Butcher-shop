@@ -1,9 +1,25 @@
 import { redirect } from 'react-router'
 
-const SERVER_CODES = ['invalid_credentials', 'unauthenticated', 'forbidden', 'too_many_attempts'] as const
+const SERVER_CODES = [
+  'invalid_credentials',
+  'unauthenticated',
+  'forbidden',
+  'too_many_attempts',
+  'not_found',
+  'invalid_name',
+  'invalid_price',
+  'invalid_weight',
+  'name_taken',
+  'product_exists',
+  'insufficient_stock',
+  'list_changed',
+] as const
 
-/** `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know. */
-export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected'
+/**
+ * `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know.
+ * `stock_unconfirmed`: the server did not answer, so a stock entry may or may not be saved.
+ */
+export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected' | 'stock_unconfirmed'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
@@ -32,7 +48,7 @@ function redirectToLogin() {
  * Calls the server. Use it from route loaders and actions: when the session has ended, it throws a redirect
  * to the login page, and React Router follows it.
  */
-export async function request(path: string, options: { method?: 'POST'; body?: unknown } = {}): Promise<unknown> {
+export async function request(path: string, options: { method?: 'POST' | 'PATCH' | 'PUT'; body?: unknown } = {}): Promise<unknown> {
   const { method = 'GET', body } = options
   let response: Response
   try {

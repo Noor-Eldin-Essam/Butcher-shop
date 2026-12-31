@@ -1,0 +1,19 @@
+.board {
+  overflow: hidden;
+  max-inline-size: 60rem;
+  margin-block-end: var(--space-8);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.board h2 {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tile);
+  color: var(--color-enamel);
+}
+
+.board ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

@@ -1,0 +1,23 @@
+.neutral,
+.warning,
+.danger {
+  padding: 0 var(--space-3);
+  border-radius: 99rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.neutral {
+  background: var(--color-porcelain);
+  color: var(--color-steel);
+}
+
+.warning {
+  background: var(--color-brass-tint);
+  color: var(--color-brass);
+}
+
+.danger {
+  background: var(--color-stamp-tint);
+  color: var(--color-stamp-dark);
+}

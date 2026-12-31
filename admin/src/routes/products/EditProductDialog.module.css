@@ -1,0 +1,13 @@
+.visible {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.75rem;
+  font-weight: 500;
+}
+
+.visible input {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  accent-color: var(--color-tile);
+}

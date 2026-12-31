@@ -12,6 +12,7 @@ let categoryId: number
 let variantId: number
 
 beforeEach(async () => {
+  await prisma.stockMovement.deleteMany()
   await prisma.product.deleteMany()
   await prisma.category.deleteMany()
   await prisma.variant.deleteMany()
@@ -70,4 +71,9 @@ test('seeding again adds nothing and keeps edited prices', async () => {
   assert.equal((await prisma.product.findUniqueOrThrow({ where: { id: product.id } })).pricePerKg, 12345)
   assert.ok(await prisma.product.findFirst({ where: { stockGrams: 0 } }), 'has a sold out product')
   assert.ok(await prisma.product.findFirst({ where: { isActive: false } }), 'has a hidden product')
+  const [stock, movements] = await Promise.all([
+    prisma.product.aggregate({ _sum: { stockGrams: true } }),
+    prisma.stockMovement.aggregate({ _sum: { changeGrams: true } }),
+  ])
+  assert.equal(movements._sum.changeGrams, stock._sum.stockGrams, 'the history adds up to the stock')
 })
