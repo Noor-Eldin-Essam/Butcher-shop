@@ -13,12 +13,16 @@ declare global {
   }
 }
 
-export const SESSION_COOKIE = 'session'
+const isProduction = process.env.NODE_ENV === 'production'
+
+// With this prefix browsers take the cookie from this address only. Without it a neighbour, such as another customer's
+// site under hstgr.cloud, could log our customer in to an account of its own. The prefix needs HTTPS
+export const SESSION_COOKIE = isProduction ? '__Host-session' : 'session'
 
 export const sessionCookieOptions: CookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
+  secure: isProduction,
   path: '/',
 }
 
