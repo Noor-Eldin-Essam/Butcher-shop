@@ -1,6 +1,6 @@
 # T02: دخول الأدمن
 
-**الحالة:** `todo`
+**الحالة:** `implemented`
 **المواصفات:** [authentication.md](../authentication.md)، [database.md](../database.md)، [backend.md](../backend.md)، [frontend.md](../frontend.md)
 **معتمدة على:** [T01](T01-catalog-database.md) تكون خلصت
 
@@ -30,36 +30,37 @@
 | session في الداتابيز وcookie، مش JWT | الخروج بيوقفها فوراً. التفاصيل في [authentication.md](../authentication.md) |
 | حساب الأدمن من `ADMIN_EMAIL` و`ADMIN_PASSWORD` | مفيش صفحة تسجيل للأدمن حد يستغلها. القيم في GitHub Secrets ومش في الكود |
 | السيرفر بيطابق الحساب مع القيمتين دول كل ما يشتغل | لو كلمة السر اتنست: تتغيّر في GitHub ويتعمل نشر، والـ sessions القديمة بتقف. هيتراجع لما نعمل شاشة تغيير كلمة السر |
-| 5 محاولات غلط كل 15 دقيقة لكل IP، بـ `express-rate-limit` | بيوقف التخمين. قراءة IP العميل من `X-Forwarded-For` اتجربت بمحاكاة بس، ولسه محتاجة تجربة ورا Traefik و nginx الحقيقيين |
+| 5 محاولات غلط كل 15 دقيقة لكل IP، بـ `express-rate-limit` | بيوقف التخمين. السيرفر بيثق في آخر اتنين proxy بس (nginx و Traefik)، واتجربت وراهم فعلاً |
 | إيميل مش موجود بياخد نفس الرد ونفس الوقت تقريباً | عشان محدش يعرف مين عنده حساب |
 | أي طلب بيغيّر بيانات لازم يبقى JSON، ومفيش CORS | مع `SameSite=Lax` بيمنع مواقع تانية تبعت طلبات باسم الأدمن |
+| كلمة سر الأدمن حروف إنجليزي وأرقام بس، و`deploy.sh` بيرفض غير كده | رموز زي `$` و`#` بتتغيّر وهي ماشية في ملف الإعدادات، فالأدمن ما يعرفش يدخل بكلمة السر اللي كتبها |
 | حماية الصفحات في `loader` الأب بتاع لوحة الإدارة | مكان واحد لكل الصفحات الجاية. والحماية الفعلية في السيرفر |
 
 ## خطوات الشغل
 
 **الباك اند**
 
-- [ ] جداول `users` و`sessions` ونوع `user_role` في `server/prisma/schema.prisma`، بـ migration جديدة.
-- [ ] `repositories/users.ts` و`repositories/sessions.ts`.
-- [ ] `services/auth.ts`: دخول، وخروج، ومعرفة المستخدم من الـ session، ومسح الـ sessions المنتهية وقت الدخول.
-- [ ] `services/adminAccount.ts`: مطابقة حساب الأدمن وقت تشغيل السيرفر، ورفض كلمة سر أقل من 12 حرف أو أطول من 72 بايت.
-- [ ] `middleware/auth.ts`: ‏`requireRole`، وتطبيقه على `/api/admin` كلها. و`middleware/errors.ts`: تحويل أخطاء البيزنس لأكواد HTTP.
-- [ ] `routes/auth.ts`: ‏`login` و`logout` و`me`، بحد المحاولات على `login`.
-- [ ] مستخدمين تجريبيين في الـ seed: أدمن وعميل.
-- [ ] اختبارات الـ service والـ endpoints على PostgreSQL حقيقي.
+- [x] جداول `users` و`sessions` ونوع `user_role` في `server/prisma/schema.prisma`، بـ migration جديدة.
+- [x] `repositories/users.ts` و`repositories/sessions.ts`.
+- [x] `services/auth.ts`: دخول، وخروج، ومعرفة المستخدم من الـ session، ومسح الـ sessions المنتهية وقت الدخول.
+- [x] `services/adminAccount.ts`: مطابقة حساب الأدمن وقت تشغيل السيرفر، ورفض كلمة سر أقل من 12 حرف أو أطول من 72 بايت.
+- [x] `middleware/auth.ts`: ‏`requireRole`، وتطبيقه على `/api/admin` كلها. و`middleware/errors.ts`: تحويل أخطاء البيزنس لأكواد HTTP.
+- [x] `routes/auth.ts`: ‏`login` و`logout` و`me`، بحد المحاولات على `login`.
+- [x] عميل تجريبي في الـ seed. الأدمن بيتعمل من `docker-compose.dev.yml` بنفس طريقة الإنتاج، فمش محتاج seed.
+- [x] اختبارات الـ service والـ endpoints على PostgreSQL حقيقي.
 
 **لوحة الإدارة**
 
-- [ ] إضافة `react-router`، و`src/router.tsx` بمسارات `/login` و`/` وصفحة 404، ومسح `App.tsx`.
-- [ ] الهوية البصرية في `src/index.css` بـ skill التصميم (الألوان والخط)، والصفحة عربي من اليمين للشمال. نفس الهوية هتتستخدم في المتجر في T04.
-- [ ] `src/api/auth.ts`، و`src/api/client.ts`: أي رد `401` بيرجّع لصفحة الدخول.
-- [ ] `src/routes/login/`: ‏`LoginRoute.tsx` كـ container، وتحته `LoginForm`.
-- [ ] `src/routes/dashboard/`: ‏`DashboardLayout.tsx` (الاسم، والقايمة، وزرار الخروج) وصفحة ترحيب بسيطة.
+- [x] إضافة `react-router`، و`src/router.tsx` بمسارات `/login` و`/` وصفحة 404، ومسح `App.tsx`.
+- [x] الهوية البصرية في `src/index.css` بـ skill التصميم (الألوان والخط)، والصفحة عربي من اليمين للشمال. نفس الهوية هتتستخدم في المتجر في T04.
+- [x] `src/api/auth.ts`، و`src/api/client.ts`: أي رد `401` بيرجّع لصفحة الدخول.
+- [x] `src/routes/login/`: ‏`LoginRoute.tsx` كـ container، وتحته `LoginForm`.
+- [x] `src/routes/dashboard/`: ‏`DashboardLayout.tsx` (الاسم، والقايمة، وزرار الخروج) وصفحة ترحيب بسيطة.
 
 **النشر**
 
-- [ ] تمرير `ADMIN_EMAIL` و`ADMIN_PASSWORD` في `docker-compose.yml` و`deploy/deploy.sh` و`deploy.yml`، وقيم تجريبية في `docker-compose.dev.yml`.
-- [ ] تحديث «إعداد أول مرة» في `README.md` بأوامر `gh secret set` للقيمتين.
+- [x] تمرير `ADMIN_EMAIL` و`ADMIN_PASSWORD` في `docker-compose.yml` و`deploy/deploy.sh` و`deploy.yml`، وقيم تجريبية في `docker-compose.dev.yml`.
+- [x] تحديث «إعداد أول مرة» في `README.md` بأوامر `gh secret set` للقيمتين.
 
 ## معايير القبول
 
@@ -107,3 +108,5 @@
 | 2026-12-31 | - | `todo` | الخطة اتكتبت. ‏`bcrypt` 6 و`express-rate-limit` 8 اتجربوا على `node:24-slim` مع TypeScript 7 ونجحوا، وتجربة الـ proxy كانت محاكاة. |
 | 2026-12-31 | `todo` | `todo` | صاحب المشروع وافق على الخطة. التنفيذ بعد ما T01 تخلص. |
 | 2026-12-31 | `todo` | `todo` | حساب العميل بقى تاسك لوحده (T06)، والإشارة ليه اتعدلت. النطاق زي ما هو. |
+| 2026-12-31 | `todo` | `in-progress` | التنفيذ بدأ في worktree لوحدها، لأن جلسة تانية شغالة على نفس الفولدر. |
+| 2026-12-31 | `in-progress` | `implemented` | الـ lint والأنواع والـ build سليمة في السيرفر والإدارة، و30 اختبار نجحوا. الرحلة اتجربت في المتصفح (ديسكتوب و375px)، و images الإنتاج ورا Traefik و nginx حقيقيين: تزوير `X-Forwarded-For` ما عدّاش الحد، وعنوان تاني ما اتقفلش. |

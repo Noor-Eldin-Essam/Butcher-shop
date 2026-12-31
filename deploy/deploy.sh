@@ -2,14 +2,21 @@
 # Deploys docker-compose.yml to a Hostinger VPS through the Docker Manager API,
 # then waits until the new version answers on its public address.
 #
-# Required: HOSTINGER_API_KEY, HOSTINGER_VM_ID, POSTGRES_PASSWORD, IMAGE_PREFIX, IMAGE_TAG
+# Required: HOSTINGER_API_KEY, HOSTINGER_VM_ID, POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD,
+#           IMAGE_PREFIX, IMAGE_TAG
 # Optional: DOMAIN (without it, the free srvXXXX.hstgr.cloud address is used)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-for name in HOSTINGER_API_KEY HOSTINGER_VM_ID POSTGRES_PASSWORD IMAGE_PREFIX IMAGE_TAG; do
+for name in HOSTINGER_API_KEY HOSTINGER_VM_ID POSTGRES_PASSWORD ADMIN_EMAIL ADMIN_PASSWORD IMAGE_PREFIX IMAGE_TAG; do
   [ -n "${!name:-}" ] || { echo "::error::$name is not set"; exit 1; }
 done
+
+# Characters such as $ and # change meaning on their way through the environment file,
+# and the admin could then not log in with the password they chose
+if [[ ! $ADMIN_PASSWORD =~ ^[A-Za-z0-9]{12,72}$ ]]; then
+  echo "::error::ADMIN_PASSWORD must be 12 to 72 English letters and digits"; exit 1
+fi
 
 vm_id=${HOSTINGER_VM_ID#srv}
 vm_url="${HOSTINGER_API_URL:-https://developers.hostinger.com}/api/vps/v1/virtual-machines/$vm_id"
@@ -118,6 +125,8 @@ echo "Deploying $project ($IMAGE_TAG)"
 start_project "$project" docker-compose.yml "IMAGE_PREFIX=$IMAGE_PREFIX
 IMAGE_TAG=$IMAGE_TAG
 POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+ADMIN_EMAIL=$ADMIN_EMAIL
+ADMIN_PASSWORD=$ADMIN_PASSWORD
 STORE_DOMAIN=$store_domain
 ADMIN_DOMAIN=$admin_domain"
 wait_running "$project" 4 "butcher-shop-server:$IMAGE_TAG"

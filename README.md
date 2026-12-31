@@ -2,7 +2,7 @@
 
 «كيلو وربع» هو اسم البراند: متجر أونلاين لبيع اللحمة بأنواعها.
 
-المشروع لسه في البداية: جداول الكتالوج موجودة في الداتابيز، والمتجر ولوحة الإدارة لسه صفحات فاضية. مواصفات البرودكت والقرارات التقنية في [docs](docs/README.md).
+المشروع لسه في البداية: لوحة الإدارة فيها الدخول بس، وجداول الكتالوج موجودة في الداتابيز، والمتجر لسه صفحة فاضية. مواصفات البرودكت والقرارات التقنية في [docs](docs/README.md).
 
 ## الهيكل
 
@@ -34,6 +34,8 @@
 docker compose -f docker-compose.dev.yml up
 ```
 
+بيانات دخول لوحة الإدارة على جهازك هي `ADMIN_EMAIL` و`ADMIN_PASSWORD` في `docker-compose.dev.yml`.
+
 بعد إضافة مكتبة جديدة في أي `package.json`:
 
 ```bash
@@ -44,7 +46,7 @@ docker compose -f docker-compose.dev.yml up --build -V
 
 | الأمر | بيعمل إيه |
 | --- | --- |
-| `docker compose -f docker-compose.dev.yml exec server npm run db:seed` | يضيف أصناف تجريبية. تشغيله تاني ما بيكررهاش |
+| `docker compose -f docker-compose.dev.yml exec server npm run db:seed` | يضيف أصناف تجريبية وعميل تجريبي (بياناته في `server/prisma/seed.ts`). تشغيله تاني ما بيكررهمش |
 | `docker compose -f docker-compose.dev.yml exec server npm run db:migrate` | يعمل migration جديدة بعد تعديل `server/prisma/schema.prisma` |
 | `docker compose -f docker-compose.dev.yml exec server npm test` | يشغّل اختبارات السيرفر على داتابيز مؤقتة، من غير ما يلمس بياناتك |
 
@@ -82,13 +84,23 @@ npm run typecheck
    openssl rand -hex 24 | gh secret set POSTGRES_PASSWORD
    ```
 
-3. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
+3. حط بيانات دخولك للوحة الإدارة. كلمة السر من 12 لـ 72 حرف، حروف إنجليزي وأرقام بس (كل أمر هيطلب منك القيمة):
+
+   ```bash
+   gh secret set ADMIN_EMAIL
+   ```
+
+   ```bash
+   gh secret set ADMIN_PASSWORD
+   ```
+
+4. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
 
    ```bash
    gh variable set HOSTINGER_VM_ID --body 123456
    ```
 
-4. شغّل النشر:
+5. شغّل النشر:
 
    ```bash
    gh workflow run deploy.yml
@@ -107,6 +119,7 @@ gh variable set DOMAIN --body example.com
 ### ملاحظات
 
 - ما تغيّرش `POSTGRES_PASSWORD` بعد أول نشر: الداتابيز بتثبّتها أول مرة تشتغل، وتغييرها هنا بس هيقطع اتصال السيرفر بيها.
+- لو نسيت كلمة سر لوحة الإدارة أو عايز تغيّرها: غيّر `ADMIN_PASSWORD` بنفس الأمر وشغّل النشر. أي حد كان داخل بالقديمة هيخرج.
 - السيرفر بيطبّق الـ migrations الجديدة قبل ما يشتغل. لو واحدة فشلت، السيرفر مش هيشتغل، ولا حتى الإصدار القديم، لحد ما تسجّل إنها اترجعت. ادخل على الـ VPS بـ SSH، ومن فولدر المشروع نفّذ الأمر ده باسم الـ migration اللي في الـ logs، وبعدها ارجع للإصدار القديم أو انشر الإصلاح:
 
   ```bash
