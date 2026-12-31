@@ -13,6 +13,7 @@ export function DashboardLayout() {
           <NavLink to="/products">الأصناف</NavLink>
           <NavLink to="/catalog-lists">الأنواع والتقطيعات</NavLink>
           <NavLink to="/customers">العملاء</NavLink>
+          <NavLink to="/settings">الإعدادات</NavLink>
         </nav>
         <Form method="post" action="/logout" className={styles.account}>
           <span className={styles.email} dir="ltr">

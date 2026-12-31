@@ -1,0 +1,24 @@
+.form {
+  display: grid;
+  gap: var(--space-6);
+  max-inline-size: 40rem;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.note {
+  color: var(--color-steel);
+}
+
+.save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
