@@ -1,6 +1,6 @@
 # الداتابيز
 
-PostgreSQL 19. الجداول دي **(اقتراح)** مبني على [product.md](product.md)، ولسه ما اتعملتش في الداتابيز.
+PostgreSQL 19. جداول `categories` و`variants` و`products` موجودة في الداتابيز. الباقي **(اقتراح)** مبني على [product.md](product.md)، وكل جدول هيتعمل مع التاسك بتاعته.
 
 ## الرسمة (ERD)
 
@@ -80,12 +80,16 @@ erDiagram
   orders {
     int id PK
     int user_id FK
+    uuid request_id "unique with user_id"
     order_status status
     text contact_name
     text contact_phone
     text address
     text notes
-    int total "smallest currency unit"
+    payment_method payment_method "cash | transfer"
+    timestamptz paid_at "null until paid"
+    int delivery_fee "copied at purchase"
+    int total "items + delivery, smallest currency unit"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -103,6 +107,18 @@ erDiagram
     int actual_grams "null until prepared"
     int line_total
   }
+
+  shop_settings {
+    int id PK "always 1"
+    boolean accepting_orders "false by default"
+    int delivery_fee "smallest currency unit"
+    text delivery_area_ar
+    text delivery_area_en
+    text contact_phone
+    text transfer_account
+    text transfer_name
+    timestamptz updated_at
+  }
 ```
 
 ## Prisma
@@ -112,6 +128,8 @@ erDiagram
 - أي تغيير في الجداول بيبقى migration جديدة. الـ migration اللي اترفعت ما بتتعدلش.
 - شروط `CHECK` بتتكتب بإيدينا في ملف الـ migration، لأن Prisma ما بتدعمهاش في الـ schema.
 - الـ migrations بتتطبق أول ما السيرفر يشتغل، قبل ما يستقبل أي طلب.
+- لو migration فشلت على الإنتاج، السيرفر ما بيشتغلش لحد ما تتحل بالأمر اللي في [README](../README.md). عشان كده كل migration تتجرّب على بيانات شبه الحقيقية قبل النشر.
+- الـ migration الجديدة ما تكسرش الكود القديم (زي مسح عمود لسه بيستخدمه)، عشان الرجوع لإصدار قديم يفضل شغال.
 
 ## الدومينات
 
@@ -121,6 +139,7 @@ erDiagram
 | المنتجات | `categories`، `variants`، `products` |
 | الستوك | `products.stock_grams`، `stock_movements` |
 | الأوردرات | `orders`، `order_items` |
+| الإعدادات | `shop_settings` |
 
 الإحصائيات بتتحسب من `orders` و`order_items`، ومالهاش جدول.
 
@@ -133,13 +152,12 @@ erDiagram
 5. **`stock_movements` سجل لكل حركة:** `purchase` (دخول)، `sale` (بيع)، `cancellation` (إلغاء أوردر)، `waste` (هالك)، `adjustment` (تعديل يدوي). `stock_grams` هو الرصيد الحالي، والسجل بيقول وصل له إزاي.
 6. **إنشاء الأوردر وخصم الستوك في transaction واحدة:** وعلى `stock_grams` شرط `CHECK (stock_grams >= 0)`، فلو اتنين طلبوا آخر كيلو في نفس اللحظة واحد بس ينجح.
 7. **الكتالوج بيتخفي وما بيتمسحش:** `is_active = false`، لأن الأوردرات القديمة مرتبطة بيه.
-
 8. **الـ `id` من نوع `int`:** بيكفي أكتر من 2 مليار صف. `bigint` بيطلع في JavaScript كنوع ما بيتحولش لـ JSON.
 9. **الأسماء باللغتين في عمودين `_ar` و`_en`:** المتجر بلغتين ثابتتين، فمش محتاجين جدول ترجمات.
+10. **`request_id` بيمنع الأوردر المكرر:** المتصفح بيولّده لكل محاولة طلب، و`UNIQUE (user_id, request_id)` بيخلّي الضغطتين أوردر واحد.
+11. **الدفع بـ `paid_at`:** فاضي يعني لسه ما اتدفعش. مفيش بوابة دفع، فمش محتاجين جدول مدفوعات.
+12. **الإعدادات صف واحد:** `shop_settings` عليه `CHECK (id = 1)`، وكل إعداد عمود له نوعه.
 
 ## أسئلة مفتوحة
 
-إجابات أسئلة [product.md](product.md) ممكن تغيّر الجداول دي، وأهمها:
-
-- **طلب كزائر:** `orders.user_id` هيبقى اختياري.
-- **التوصيل والدفع:** أعمدة أو جداول للعناوين وسعر التوصيل وحالة الدفع.
+مفيش.

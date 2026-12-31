@@ -2,7 +2,7 @@
 
 «كيلو وربع» هو اسم البراند: متجر أونلاين لبيع اللحمة بأنواعها.
 
-المشروع لسه في البداية، والموجود حالياً هيكل فاضي (boilerplate). مواصفات البرودكت والقرارات التقنية في [docs](docs/README.md).
+المشروع لسه في البداية: جداول الكتالوج موجودة في الداتابيز، والمتجر ولوحة الإدارة لسه صفحات فاضية. مواصفات البرودكت والقرارات التقنية في [docs](docs/README.md).
 
 ## الهيكل
 
@@ -40,6 +40,14 @@ docker compose -f docker-compose.dev.yml up
 docker compose -f docker-compose.dev.yml up --build -V
 ```
 
+أوامر الداتابيز، والنظام شغال:
+
+| الأمر | بيعمل إيه |
+| --- | --- |
+| `docker compose -f docker-compose.dev.yml exec server npm run db:seed` | يضيف أصناف تجريبية. تشغيله تاني ما بيكررهاش |
+| `docker compose -f docker-compose.dev.yml exec server npm run db:migrate` | يعمل migration جديدة بعد تعديل `server/prisma/schema.prisma` |
+| `docker compose -f docker-compose.dev.yml exec server npm test` | يشغّل اختبارات السيرفر على داتابيز مؤقتة، من غير ما يلمس بياناتك |
+
 فحص الكود، من جوه أي مشروع من الثلاثة:
 
 ```bash
@@ -51,7 +59,7 @@ npm run typecheck
 
 كل push على `main` بيمشي في الخطوات دي لوحده، ولو أي خطوة فشلت اللي بعدها مش بيشتغل:
 
-1. **فحص:** الـ linting والأنواع في المشاريع الثلاثة.
+1. **فحص:** الـ linting والأنواع في المشاريع الثلاثة، واختبارات السيرفر على PostgreSQL حقيقي.
 2. **بناء وتجربة:** بناء الـ images وتشغيل النظام كله مع الداتابيز واختباره.
 3. **رفع:** الـ images بتترفع على GitHub Container Registry.
 4. **نشر:** تحديث المشروع على الـ VPS، والتأكد إن المتجر ولوحة الإدارة بيردّوا على HTTPS.
@@ -99,4 +107,10 @@ gh variable set DOMAIN --body example.com
 ### ملاحظات
 
 - ما تغيّرش `POSTGRES_PASSWORD` بعد أول نشر: الداتابيز بتثبّتها أول مرة تشتغل، وتغييرها هنا بس هيقطع اتصال السيرفر بيها.
+- السيرفر بيطبّق الـ migrations الجديدة قبل ما يشتغل. لو واحدة فشلت، السيرفر مش هيشتغل، ولا حتى الإصدار القديم، لحد ما تسجّل إنها اترجعت. ادخل على الـ VPS بـ SSH، ومن فولدر المشروع نفّذ الأمر ده باسم الـ migration اللي في الـ logs، وبعدها ارجع للإصدار القديم أو انشر الإصلاح:
+
+  ```bash
+  docker compose run --rm server npx prisma migrate resolve --rolled-back <اسم-الـ-migration>
+  ```
+
 - للرجوع لإصدار قديم: افتح الـ run بتاعه في GitHub Actions واعمل Re-run لخطوة `deploy`.

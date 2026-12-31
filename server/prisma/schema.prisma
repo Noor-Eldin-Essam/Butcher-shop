@@ -1,0 +1,61 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/data/generated"
+  runtime                = "nodejs"
+  moduleFormat           = "esm"
+  generatedFileExtension = "ts"
+  importFileExtension    = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Meat type, such as Angus or Wagyu
+model Category {
+  id        Int       @id @default(autoincrement())
+  nameAr    String    @map("name_ar")
+  nameEn    String    @map("name_en")
+  slug      String    @unique
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+  products  Product[]
+
+  @@map("categories")
+}
+
+/// Cut, such as mince or steak
+model Variant {
+  id        Int       @id @default(autoincrement())
+  nameAr    String    @map("name_ar")
+  nameEn    String    @map("name_en")
+  slug      String    @unique
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+  products  Product[]
+
+  @@map("variants")
+}
+
+/// One category and variant combination, with its own price and stock.
+/// The CHECK constraints on price_per_kg and stock_grams are written by hand in the migration.
+model Product {
+  id            Int      @id @default(autoincrement())
+  categoryId    Int      @map("category_id")
+  variantId     Int      @map("variant_id")
+  /// Smallest currency unit (piasters)
+  pricePerKg    Int      @map("price_per_kg")
+  stockGrams    Int      @default(0) @map("stock_grams")
+  descriptionAr String?  @map("description_ar")
+  descriptionEn String?  @map("description_en")
+  imageUrl      String?  @map("image_url")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category      Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variant       Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([categoryId, variantId])
+  @@index([variantId])
+  @@map("products")
+}
