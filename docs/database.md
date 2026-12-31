@@ -73,7 +73,7 @@ erDiagram
     int stock_grams
     text description_ar
     text description_en
-    text image_url
+    text[] image_urls "the first one is on the card"
     boolean is_active
     timestamptz created_at
     timestamptz updated_at
