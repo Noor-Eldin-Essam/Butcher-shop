@@ -1,5 +1,5 @@
 import { createOrder, findCustomerOrder } from '../repositories/orders.ts'
-import type { NewOrder, OrderFacts } from '../repositories/orders.ts'
+import type { NewOrder, OrderFacts, OrderRow } from '../repositories/orders.ts'
 import { BusinessError } from './errors.ts'
 import { cleanName } from './names.ts'
 import { normalizePhone } from './phone.ts'
@@ -29,8 +29,6 @@ export type OrderRequest = {
   /** The total the customer saw. Only compared with ours, never used as a price */
   expectedTotal: number
 }
-
-type OrderRow = NonNullable<Awaited<ReturnType<typeof findCustomerOrder>>>
 
 const toCustomerOrder = (order: OrderRow) => ({
   id: order.id,

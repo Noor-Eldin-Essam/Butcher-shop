@@ -11,7 +11,7 @@
 | [T05](T05-product-images.md) | صور الأصناف | `verified` | 2026-12-31 |
 | [T06](T06-customer-accounts.md) | حساب العميل | `implemented` | 2026-12-31 |
 | [T07](T07-cart-and-checkout.md) | السلة وإنشاء الأوردر | `verified` | 2026-12-31 |
-| [T08](T08-admin-orders.md) | إدارة الأوردرات | `todo` | 2026-12-31 |
+| [T08](T08-admin-orders.md) | إدارة الأوردرات | `verified` | 2026-12-31 |
 | [T09](T09-customer-order-tracking.md) | متابعة العميل لأوردراته | `todo` | 2026-12-31 |
 | [T10](T10-launch.md) | الافتتاح: النسخ الاحتياطي والمراقبة وأول أوردر حقيقي | `todo` | 2026-12-31 |
 

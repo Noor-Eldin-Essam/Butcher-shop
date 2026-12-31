@@ -3,6 +3,7 @@ const LOCALE = 'ar-EG'
 const wholePounds = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EGP', maximumFractionDigits: 0 })
 const exactPounds = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EGP', minimumFractionDigits: 2 })
 const kilos = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 })
+const wholeNumbers = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0, useGrouping: false })
 const signedKilos = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3, signDisplay: 'always' })
 const percent = new Intl.NumberFormat(LOCALE, { style: 'percent' })
 const date = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' })
@@ -12,6 +13,7 @@ export const formatPrice = (piasters: number) =>
   (piasters % 100 === 0 ? wholePounds : exactPounds).format(piasters / 100)
 export const formatWeight = (grams: number) => `${kilos.format(grams / 1000)} كيلو`
 export const formatWeightChange = (grams: number) => `${signedKilos.format(grams / 1000)} كيلو`
+export const formatCount = (count: number) => wholeNumbers.format(count)
 export const formatPercent = (fraction: number) => percent.format(fraction)
 export const formatDate = (isoDate: string) => date.format(new Date(isoDate))
 export const formatDateTime = (isoDate: string) => dateTime.format(new Date(isoDate))
@@ -34,3 +36,6 @@ export function parseUnits(typed: string, decimals: number): number | null {
 /** A price as it is typed in a field: 39950 is "399.50", 40000 is "400". */
 export const toPriceInput = (piasters: number) =>
   piasters % 100 === 0 ? String(piasters / 100) : (piasters / 100).toFixed(2)
+
+/** A weight as it is typed in a field: 1250 is "1.25". */
+export const toWeightInput = (grams: number) => String(grams / 1000)

@@ -48,6 +48,14 @@
   font-weight: 600;
 }
 
+.count {
+  margin-inline-start: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: 99rem;
+  background: var(--color-stamp);
+  color: var(--color-enamel);
+}
+
 .account {
   grid-area: account;
 }

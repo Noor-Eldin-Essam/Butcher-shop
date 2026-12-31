@@ -46,12 +46,13 @@ export async function recordStock(input: {
 export async function getStockHistory(productId: number) {
   await checkProductExists(productId)
   const movements = await findLatestMovements(productId, SHOWN_MOVEMENTS)
-  return movements.map(({ id, changeGrams, reason, note, createdAt, user }) => ({
+  return movements.map(({ id, changeGrams, reason, note, createdAt, orderId, user }) => ({
     id,
     changeGrams,
     reason,
     note,
     createdAt,
+    orderId,
     userName: user?.name ?? null,
   }))
 }

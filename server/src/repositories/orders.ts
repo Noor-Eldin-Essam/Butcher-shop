@@ -1,8 +1,8 @@
 import { prisma } from '../data/client.ts'
-import type { PaymentMethod } from '../data/generated/enums.ts'
+import type { OrderStatus, PaymentMethod } from '../data/generated/enums.ts'
 import type { Settings } from './settings.ts'
 
-const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
+export const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
 
 export type NewOrder = {
   contactName: string
@@ -89,4 +89,31 @@ export function createOrder(
 /** Null when there is no such order, or when it belongs to somebody else. */
 export function findCustomerOrder(id: number, userId: number) {
   return prisma.order.findUnique({ where: { id, userId }, include: itemsInOrder })
+}
+
+/** One page of orders in any of these states, newest first. */
+export function findOrders(filter: { statuses: OrderStatus[]; skip: number; take: number }) {
+  return prisma.order.findMany({
+    where: { status: { in: filter.statuses } },
+    orderBy: { id: 'desc' },
+    skip: filter.skip,
+    take: filter.take,
+    include: { _count: { select: { items: true } } },
+  })
+}
+
+export function findOrder(id: number) {
+  return prisma.order.findUnique({ where: { id }, include: itemsInOrder })
+}
+
+export type OrderRow = NonNullable<Awaited<ReturnType<typeof findOrder>>>
+
+/** How many orders nobody has confirmed yet, and the newest of them. */
+export async function findPendingSummary(): Promise<{ count: number; latestId: number | null }> {
+  const { _count, _max } = await prisma.order.aggregate({
+    where: { status: 'pending' },
+    _count: true,
+    _max: { id: true },
+  })
+  return { count: _count, latestId: _max.id }
 }
