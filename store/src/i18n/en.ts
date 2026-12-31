@@ -88,6 +88,8 @@ export const en: Texts = {
   callShop: 'Call the shop:',
   itemsTotal: 'Meat',
   delivery: 'Delivery',
+  deliveryPrice: 'Delivery price:',
+  aboutShop: 'About the shop',
   deliveryArea: 'We deliver to:',
   estimatedTotal: 'Estimated total',
   estimateNote: 'This is an estimate. We weigh the meat after cutting it, and the final price is for the actual weight: it may be a little more or less.',

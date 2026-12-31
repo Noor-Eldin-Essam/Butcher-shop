@@ -12,3 +12,7 @@ services:
     build:
       context: ./admin
       tags: ["${IMAGE_PREFIX}/butcher-shop-admin:latest"]
+  backup:
+    build:
+      context: ./backup
+      tags: ["${IMAGE_PREFIX}/butcher-shop-backup:latest"]

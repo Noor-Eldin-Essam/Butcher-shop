@@ -1,10 +1,16 @@
 # Production: GitHub Actions deploys this file to Hostinger (see deploy/deploy.sh).
 # Hostinger cannot build images, so every service here uses a prebuilt one.
 # For local development use docker-compose.dev.yml.
+x-logging: &logging
+  # Without a limit, the logs fill the disk one day
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
 services:
   db:
     image: postgres:19
     restart: unless-stopped
+    logging: *logging
     security_opt: [no-new-privileges:true]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-butcher}
@@ -23,6 +29,7 @@ services:
   server:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-server:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     security_opt: [no-new-privileges:true]
     init: true
     cap_drop: [ALL]
@@ -59,6 +66,7 @@ services:
   store:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-store:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     security_opt: [no-new-privileges:true]
     networks: [default, traefik-proxy]
     labels:
@@ -74,6 +82,7 @@ services:
   admin:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-admin:${IMAGE_TAG:-latest}
     restart: unless-stopped
+    logging: *logging
     security_opt: [no-new-privileges:true]
     networks: [default, traefik-proxy]
     labels:
@@ -85,6 +94,41 @@ services:
       - traefik.http.services.butcher-admin.loadbalancer.server.port=80
     depends_on:
       - server
+
+  # Copies of the database and the pictures, outside this server (see README)
+  backup:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-backup:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    logging: *logging
+    security_opt: [no-new-privileges:true]
+    init: true
+    cap_drop: [ALL]
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-butcher}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-butcher_shop}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_KEY_ID: ${BACKUP_S3_KEY_ID:-}
+      BACKUP_S3_SECRET: ${BACKUP_S3_SECRET:-}
+      BACKUP_PASSWORD: ${BACKUP_PASSWORD:-}
+    volumes:
+      # Only restoring writes here, and as another user
+      - uploads:/uploads
+    healthcheck:
+      # A copy in the last 26 hours, or no storage set at all
+      test: ["CMD-SHELL", "test -e /tmp/not-set || test -n \"$$(find /tmp/last-success -mmin -1560)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5m
+      start_interval: 5s
+    depends_on:
+      db:
+        condition: service_healthy
 
 networks:
   # Created by the Traefik project (deploy/traefik.yml, or Hostinger's own template)
