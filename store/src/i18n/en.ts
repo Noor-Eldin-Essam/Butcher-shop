@@ -107,6 +107,8 @@ export const en: Texts = {
   placingOrder: 'Placing your order…',
 
   orderNumber: 'Order',
+  earlierAttempt:
+    'An earlier attempt made this order, and we did not make a new one. Check the address and the payment below. What you changed after that is not in it: cancel and order again, or call the shop.',
   orderStatuses: {
     pending: 'Waiting for confirmation',
     confirmed: 'Confirmed',

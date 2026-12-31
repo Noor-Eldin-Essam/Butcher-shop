@@ -1,12 +1,13 @@
-import { useActionData, useLoaderData, useNavigation } from 'react-router'
+import { useLoaderData, useNavigation } from 'react-router'
 import { PageHeader } from '../../components/PageHeader.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import type { saveSettingsAction } from './action.ts'
 import type { settingsLoader } from './loader.ts'
 import { SettingsForm } from './SettingsForm.tsx'
 
 export function SettingsRoute() {
   const settings = useLoaderData<typeof settingsLoader>()
-  const result = useActionData<typeof saveSettingsAction>()
+  const result = useActionResult<typeof saveSettingsAction>()
   const isSubmitting = useNavigation().formMethod !== undefined
 
   return (

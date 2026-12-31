@@ -1,8 +1,8 @@
-import { useActionData } from 'react-router'
 import type { ListItem } from '../../api/catalogLists.ts'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
 import { Field } from '../../components/Field.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import type { addProductAction } from './actions.ts'
 import { ProductDetailsFields } from './ProductDetailsFields.tsx'
 import { useCloseDialog, useProductsData } from './useProduct.ts'
@@ -26,7 +26,7 @@ function Choice({ name, label, items }: { name: string; label: string; items: Li
 
 export function NewProductDialog() {
   const { categories, variants } = useProductsData()
-  const result = useActionData<typeof addProductAction>()
+  const result = useActionResult<typeof addProductAction>()
   const close = useCloseDialog()
 
   return (

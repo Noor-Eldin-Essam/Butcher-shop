@@ -12,7 +12,7 @@ const { getLineTotal } = await import('../src/services/pricing.ts')
 const url = await startServer(app)
 
 type Order = { id: number; address: unknown; status: string; total: number; deliveryFee: number; items: { lineTotal: number; pricePerKg: number }[] }
-type Body = { error?: string; productIds?: number[]; total?: number; order: Order; addresses: { street: string }[]; settings: Record<string, unknown> }
+type Body = { error?: string; isNew?: boolean; productIds?: number[]; total?: number; order: Order; addresses: { street: string }[]; settings: Record<string, unknown> }
 type Answer = { status: number; body: Body }
 
 const people = ['admin', 'mona', 'omar'] as const
@@ -193,11 +193,15 @@ inOpenShop('when one product is short, nothing is taken, and the answer does not
 inOpenShop('the same request twice at once makes one order', async () => {
   const requestId = randomUUID()
   const answers = await Promise.all([order({ requestId }), order({ requestId }), order({ requestId })])
-  assert.deepEqual(answers.map(({ status }) => status), [201, 201, 201])
-  assert.deepEqual(answers[1], answers[0])
-  assert.deepEqual(answers[2], answers[0])
+  assert.deepEqual(answers.map(({ status }) => status).toSorted((a, b) => a - b), [200, 200, 201])
+  assert.deepEqual(answers[1]?.body.order, answers[0]?.body.order)
+  assert.deepEqual(answers[2]?.body.order, answers[0]?.body.order)
   assert.equal(await prisma.order.count(), 1)
   assert.equal(await stockOf(products.mince), 3750)
+
+  // The first answer may be lost. The customer is told that what they changed since then is not in the order
+  const { status, body } = await order({ requestId, address: { ...address, street: 'شارع 10' } })
+  assert.deepEqual([status, body.isNew, body.order], [200, false, answers[0]?.body.order])
 
   // Another customer's request id is their own
   assert.notEqual((await order({ requestId }, 'omar')).body.order.id, answers[0]?.body.order.id)

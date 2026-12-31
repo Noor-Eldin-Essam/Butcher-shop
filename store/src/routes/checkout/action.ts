@@ -7,6 +7,7 @@ import { getLanguage, localizePath } from '../../i18n/language.ts'
 import { readText } from '../formData.ts'
 import { isLoggedOut, redirectToLogin } from '../requireLogin.ts'
 import { readAddress } from './addressChoice.ts'
+import { EARLIER_ATTEMPT } from '../order/earlierAttempt.ts'
 import type { OrderDraft } from './loader.ts'
 
 const SERVER_DOWN = 503
@@ -22,7 +23,7 @@ export async function checkoutAction({ request }: ActionFunctionArgs) {
   // Written by CheckoutForm from the loader's data
   const draft = JSON.parse(readText(form, 'draft')) as OrderDraft
   try {
-    const order = await placeOrder({
+    const { order, isNew } = await placeOrder({
       ...draft,
       contactName: readText(form, 'contactName'),
       contactPhone: readText(form, 'contactPhone'),
@@ -31,7 +32,8 @@ export async function checkoutAction({ request }: ActionFunctionArgs) {
       paymentMethod: readText(form, 'paymentMethod'),
     })
     emptyOrderedCart(draft.requestId)
-    return redirect(localizePath(`/orders/${order.id}`, getLanguage(new URL(request.url).pathname)))
+    const orderPath = localizePath(`/orders/${order.id}`, getLanguage(new URL(request.url).pathname))
+    return redirect(isNew ? orderPath : `${orderPath}?${EARLIER_ATTEMPT}`)
   } catch (error) {
     if (isLoggedOut(error)) return redirectToLogin(request.url)
     if (!(error instanceof ApiError)) throw error

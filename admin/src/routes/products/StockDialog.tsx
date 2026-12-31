@@ -1,6 +1,7 @@
-import { useActionData, useLoaderData } from 'react-router'
+import { useLoaderData } from 'react-router'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import { formatWeight } from '../../i18n/numbers.ts'
 import type { stockAction } from './actions.ts'
 import type { stockLoader } from './loader.ts'
@@ -12,7 +13,7 @@ import { useCloseDialog, useProduct } from './useProduct.ts'
 export function StockDialog() {
   const product = useProduct()
   const movements = useLoaderData<typeof stockLoader>()
-  const result = useActionData<typeof stockAction>()
+  const result = useActionResult<typeof stockAction>()
   const close = useCloseDialog()
 
   return (
