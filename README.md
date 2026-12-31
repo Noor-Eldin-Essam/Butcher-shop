@@ -17,13 +17,16 @@
 
 أي طلب يبدأ بـ `/api` من `store` أو `admin` بيتحوّل تلقائياً للسيرفر، والسيرفر بس هو اللي بيكلّم الداتابيز.
 
-## ملفات Docker
+## ملفات التشغيل والنشر
 
 | الملف | الاستخدام |
 | --- | --- |
 | `docker-compose.dev.yml` | التطوير على جهازك |
 | `docker-compose.yml` | الإنتاج على Hostinger |
-| `docker-compose.build.yml` | بناء الـ images بتاعة الإنتاج ورفعها |
+| `docker-compose.build.yml` | بناء الـ images، بيستخدمه GitHub Actions |
+| `deploy/traefik.yml` | البروكسي (Traefik): الدومينات و HTTPS |
+| `deploy/deploy.sh` | النشر على Hostinger والتأكد إنه نجح |
+| `.github/workflows/deploy.yml` | الـ pipeline |
 
 ## التطوير
 
@@ -46,22 +49,55 @@ npm run typecheck
 
 ## النشر على Hostinger
 
-المطلوب: VPS عليه Docker template.
+كل push على `main` بيمشي في الخطوات دي لوحده، ولو أي خطوة فشلت اللي بعدها مش بيشتغل:
 
-Hostinger ما بيبنيش images، فلازم تتبني وتترفع على registry (زي GitHub Container Registry أو Docker Hub) الأول.
+1. **فحص:** الـ linting والأنواع في المشاريع الثلاثة.
+2. **بناء وتجربة:** بناء الـ images وتشغيل النظام كله مع الداتابيز واختباره.
+3. **رفع:** الـ images بتترفع على GitHub Container Registry.
+4. **نشر:** تحديث المشروع على الـ VPS، والتأكد إن المتجر ولوحة الإدارة بيردّوا على HTTPS.
 
-1. انسخ `.env.example` لملف اسمه `.env` واملا `POSTGRES_PASSWORD` و `IMAGE_PREFIX`. الملف ده ما بيترفعش على Git.
-2. سجّل دخول على الـ registry بـ `docker login`، وبعدها ابني الـ images وارفعها:
+الـ Pull Requests بتمشي في أول خطوتين بس.
+
+### إعداد أول مرة
+
+المطلوب: VPS عليه Docker template، وبورت 80 و 443 مفتوحين ومش مستخدمين من برنامج غير Traefik.
+
+1. اعمل API key من https://hpanel.hostinger.com/profile/api وخزّنه (الأمر هيطلب منك تلصقه):
 
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.build.yml build
-   docker compose -f docker-compose.yml -f docker-compose.build.yml push server store admin
+   gh secret set HOSTINGER_API_KEY
    ```
 
-3. في Docker Manager اختار Compose manually والصق محتوى `docker-compose.yml`، أو Compose from URL بالرابط المباشر (raw) للملف.
-4. ضيف `POSTGRES_PASSWORD` و `IMAGE_PREFIX` في الـ environment variables بتاعة المشروع. لو الـ images خاصة (private)، ضيف بيانات الـ registry في Docker Manager.
-5. بعد النشر: المتجر على بورت 8080، ولوحة الإدارة على 8081.
+2. اعمل كلمة سر عشوائية للداتابيز:
 
-الدومين و HTTPS لسه ما اتظبطوش. لازم يتظبطوا قبل ما يبقى فيه تسجيل دخول أو بيانات عملاء.
+   ```bash
+   openssl rand -hex 24 | gh secret set POSTGRES_PASSWORD
+   ```
 
-كلمة سر الداتابيز بتتثبت أول مرة الداتابيز تشتغل. تغييرها في الـ environment variables بعد كده مش بيغيّرها جوه الداتابيز نفسها.
+3. حط رقم الـ VPS. لو اسم السيرفر `srv123456.hstgr.cloud` يبقى الرقم `123456`:
+
+   ```bash
+   gh variable set HOSTINGER_VM_ID --body 123456
+   ```
+
+4. الـ images لازم تبقى عامة (public) عشان الـ VPS يقدر ينزّلها. لو مش عامة: من صفحة كل package على GitHub، ثم Package settings، ثم Change visibility.
+5. شغّل النشر:
+
+   ```bash
+   gh workflow run deploy.yml
+   ```
+
+### الدومين
+
+من غير دومين، العناوين بتبقى `butcher-shop.srv<رقم>.hstgr.cloud` للمتجر و `butcher-shop-admin.srv<رقم>.hstgr.cloud` للإدارة.
+
+عشان تستخدم دومين خاص، اعمل A record للدومين نفسه ولـ `admin` على IP الـ VPS، وبعدها نفّذ الأمر ده وشغّل النشر:
+
+```bash
+gh variable set DOMAIN --body example.com
+```
+
+### ملاحظات
+
+- ما تغيّرش `POSTGRES_PASSWORD` بعد أول نشر: الداتابيز بتثبّتها أول مرة تشتغل، وتغييرها هنا بس هيقطع اتصال السيرفر بيها.
+- للرجوع لإصدار قديم: افتح الـ run بتاعه في GitHub Actions واعمل Re-run لخطوة `deploy`.

@@ -1,0 +1,86 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [store, admin, server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  images:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_FILE: docker-compose.yml:docker-compose.build.yml
+      IMAGE_TAG: ${{ github.sha }}
+      # Only for the test run below, never used on the server
+      POSTGRES_PASSWORD: test
+      STORE_DOMAIN: store.localhost
+      ADMIN_DOMAIN: admin.localhost
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set the image location
+        run: echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+      - name: Build
+        run: docker compose build
+      - name: Start everything and test it
+        run: |
+          docker network create traefik-proxy
+          docker compose up -d --wait --wait-timeout 120
+          for app in store admin; do
+            docker compose exec -T "$app" wget -qO- http://127.0.0.1/ | grep '<div id="root">'
+            docker compose exec -T "$app" wget -qO- http://127.0.0.1/api/health | grep '"status":"ok"'
+          done
+      - name: Show logs
+        if: failure()
+        run: docker compose logs
+      - name: Push
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker compose push server store admin
+
+  deploy:
+    needs: images
+    # Skipped until the VPS is configured (see README)
+    if: github.ref == 'refs/heads/main' && vars.HOSTINGER_VM_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: hostinger
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy to Hostinger
+        env:
+          HOSTINGER_API_KEY: ${{ secrets.HOSTINGER_API_KEY }}
+          HOSTINGER_VM_ID: ${{ vars.HOSTINGER_VM_ID }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          DOMAIN: ${{ vars.DOMAIN }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}" deploy/deploy.sh

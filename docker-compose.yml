@@ -1,6 +1,5 @@
-# Production: this is the file Hostinger Docker Manager runs.
-# Hostinger cannot build images, so every service here uses a prebuilt one
-# (docker-compose.build.yml builds and pushes them).
+# Production: GitHub Actions deploys this file to Hostinger (see deploy/deploy.sh).
+# Hostinger cannot build images, so every service here uses a prebuilt one.
 # For local development use docker-compose.dev.yml.
 services:
   db:
@@ -31,6 +30,12 @@ services:
       PGUSER: ${POSTGRES_USER:-butcher}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       PGDATABASE: ${POSTGRES_DB:-butcher_shop}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
     depends_on:
       db:
         condition: service_healthy
@@ -38,18 +43,35 @@ services:
   store:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-store:${IMAGE_TAG:-latest}
     restart: unless-stopped
-    ports:
-      - "${STORE_PORT:-8080}:80"
+    networks: [default, traefik-proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.butcher-store.rule=Host(`${STORE_DOMAIN:?Set STORE_DOMAIN}`)
+      - traefik.http.routers.butcher-store.entrypoints=websecure
+      - traefik.http.routers.butcher-store.tls.certresolver=letsencrypt
+      - traefik.http.services.butcher-store.loadbalancer.server.port=80
     depends_on:
       - server
 
   admin:
     image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-admin:${IMAGE_TAG:-latest}
     restart: unless-stopped
-    ports:
-      - "${ADMIN_PORT:-8081}:80"
+    networks: [default, traefik-proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.butcher-admin.rule=Host(`${ADMIN_DOMAIN:?Set ADMIN_DOMAIN}`)
+      - traefik.http.routers.butcher-admin.entrypoints=websecure
+      - traefik.http.routers.butcher-admin.tls.certresolver=letsencrypt
+      - traefik.http.services.butcher-admin.loadbalancer.server.port=80
     depends_on:
       - server
+
+networks:
+  # Created by the Traefik project (deploy/traefik.yml, or Hostinger's own template)
+  traefik-proxy:
+    external: true
 
 volumes:
   postgres_data:
