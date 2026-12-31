@@ -50,6 +50,7 @@ export const en: Texts = {
   newPasswordHint: 'At least 8 letters or digits.',
 
   cart: 'Cart',
+  goToCart: 'See cart',
   weight: 'Weight',
   lessWeight: 'A quarter kilo less',
   moreWeight: 'A quarter kilo more',

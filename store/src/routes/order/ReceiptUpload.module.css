@@ -16,10 +16,11 @@
 .choose {
   position: relative;
   padding: var(--space-2) var(--space-6);
-  border-radius: var(--radius);
+  border-radius: calc(1.5 * var(--radius));
   background: var(--color-stamp);
+  box-shadow: 0 0.25rem 0 var(--color-stamp-dark);
   color: var(--color-enamel);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 2rem;
   cursor: pointer;
 }

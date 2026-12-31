@@ -2,6 +2,7 @@ import { useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { User } from '../api/auth.ts'
 import { useLanguage } from '../hooks/useLanguage.ts'
+import { Awning } from './Awning.tsx'
 import { Header } from './Header.tsx'
 import styles from './StoreFrame.module.css'
 
@@ -19,6 +20,7 @@ export function StoreFrame({ user, children }: { user?: User | null; children: R
   return (
     <>
       <Header user={user} />
+      <Awning />
       <main className={styles.page}>{children}</main>
     </>
   )

@@ -6,6 +6,7 @@ export function Loading() {
 
   return (
     <p className={styles.loading} role="status">
+      <span className={styles.needle} aria-hidden="true" />
       {texts.loading}
     </p>
   )

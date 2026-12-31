@@ -20,7 +20,7 @@ export function Header({ user }: { user: User | null | undefined }) {
   return (
     <header className={styles.wall}>
       <div className={styles.content}>
-        <Link className={styles.brand} to={getHomePath(language)} aria-label={texts.homeLink}>
+        <Link viewTransition className={styles.brand} to={getHomePath(language)} aria-label={texts.homeLink}>
           <span lang="ar">كيلو وربع</span>
         </Link>
         <div className={styles.actions}>

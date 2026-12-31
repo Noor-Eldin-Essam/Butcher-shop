@@ -3,6 +3,7 @@ import { Button } from '../../components/Button.tsx'
 import { ClosedNotice } from '../../components/ClosedNotice.tsx'
 import { Message } from '../../components/Message.tsx'
 import { useLanguage } from '../../hooks/useLanguage.ts'
+import { CartBar } from './CartBar.tsx'
 import { CatalogFilters } from './CatalogFilters.tsx'
 import { CatalogIntro } from './CatalogIntro.tsx'
 import { filterProducts, readFilters } from './filterProducts.ts'
@@ -24,7 +25,7 @@ export function CatalogRoute() {
       if (value) next.set(name, value)
       else next.delete(name)
     }
-    setSearchParams(next, { replace: true })
+    setSearchParams(next, { replace: true, viewTransition: true })
   }
 
   if (catalog.products.length === 0) return <Message title={texts.emptyTitle} text={texts.emptyText} />
@@ -42,6 +43,7 @@ export function CatalogRoute() {
       ) : (
         <ProductGrid products={shown} catalog={catalog} canOrder={settings.acceptingOrders} />
       )}
+      {settings.acceptingOrders && <CartBar products={catalog.products} />}
     </>
   )
 }

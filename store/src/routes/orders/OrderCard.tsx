@@ -13,7 +13,7 @@ export function OrderCard({ order }: { order: Order }) {
 
   return (
     <li>
-      <Link to={localizePath(`/orders/${order.id}`, language)} className={styles.card}>
+      <Link viewTransition to={localizePath(`/orders/${order.id}`, language)} className={styles.card}>
         <span className={styles.line}>
           <strong>
             {texts.orderNumber} {formatCount(order.id, language)}

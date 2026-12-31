@@ -8,12 +8,13 @@
 
 .list > li {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr minmax(7rem, auto);
   align-items: center;
   gap: var(--space-3) var(--space-4);
   padding: var(--space-4) var(--space-6);
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-enamel);
+  box-shadow: var(--shade-card);
 }
 
 .list h2 {
@@ -26,11 +27,13 @@
 }
 
 .total {
+  text-align: end;
   font-size: var(--text-heading);
   white-space: nowrap;
 }
 
 .remove {
+  justify-self: end;
   min-block-size: 2.75rem;
   padding-inline: var(--space-2);
   border: 0;

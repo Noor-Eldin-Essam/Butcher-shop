@@ -1,22 +1,30 @@
+/* A real key: it stands on its own shade and goes down when it is pressed */
 .button,
 .quiet {
   display: inline-block;
   min-block-size: 3rem;
   padding: var(--space-2) var(--space-6);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: calc(1.5 * var(--radius));
   background: var(--color-stamp);
+  box-shadow: 0 0.25rem 0 var(--color-stamp-dark);
   color: var(--color-enamel);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 2rem;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    translate 0.12s,
+    box-shadow 0.12s,
+    background 0.2s;
 }
 
 .quiet {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--color-tile);
+  background: var(--color-enamel);
+  box-shadow:
+    inset 0 0 0 2px var(--color-tile),
+    0 0.25rem 0 var(--color-tile);
   color: var(--color-tile);
 }
 
@@ -25,10 +33,24 @@
 }
 
 .button:hover {
-  background: var(--color-stamp-dark);
+  background: color-mix(in srgb, var(--color-stamp) 88%, var(--color-enamel));
+}
+
+.button:active {
+  box-shadow: 0 0 0 var(--color-stamp-dark);
+  translate: 0 0.25rem;
+}
+
+.quiet:active {
+  box-shadow:
+    inset 0 0 0 2px var(--color-tile),
+    0 0 0 var(--color-tile);
+  translate: 0 0.25rem;
 }
 
 .button:disabled {
   background: var(--color-steel);
+  box-shadow: none;
+  translate: 0 0.25rem;
   cursor: progress;
 }

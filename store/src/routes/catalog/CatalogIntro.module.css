@@ -1,13 +1,114 @@
-.intro {
+.window {
+  --tile-size: 3.5rem;
+  grid-column: full;
+  margin-block: calc(-1 * var(--space-12)) var(--space-8);
+  background:
+    linear-gradient(var(--color-tile-line) 2px, transparent 2px) center / var(--tile-size) var(--tile-size),
+    linear-gradient(90deg, var(--color-tile-line) 2px, transparent 2px) center / var(--tile-size) var(--tile-size),
+    var(--color-tile);
+  color: var(--color-enamel);
+  overflow: clip;
+}
+
+.content {
   display: grid;
-  gap: var(--space-2);
-  margin-block-end: var(--space-6);
+  grid-template: 'title title' 'text scale' / 1fr auto;
+  align-items: center;
+  gap: 0 var(--space-6);
+  max-inline-size: var(--page-width);
+  margin-inline: auto;
+  padding: var(--space-12) var(--page-padding) var(--space-8);
 }
 
-.intro h1 {
-  font-size: clamp(1.75rem, 6vw, 2.5rem);
+/* Painted as a sign, with a solid shade to one side */
+.content h1 {
+  --shade: var(--color-stamp);
+  position: relative;
+  z-index: 1;
+  grid-area: title;
+  color: var(--color-sign);
+  font-size: clamp(3.25rem, 17.5vw, 9.5rem);
+  line-height: 1.15;
+  text-shadow:
+    0.01em 0.01em 0 var(--shade),
+    0.02em 0.02em 0 var(--shade),
+    0.03em 0.03em 0 var(--shade),
+    0.04em 0.04em 0 var(--shade),
+    0.05em 0.05em 0 var(--shade),
+    0.06em 0.06em 0 var(--shade);
+  animation: paint 0.7s var(--ease-spring);
 }
 
-.intro > p {
-  color: var(--color-steel);
+.text {
+  display: grid;
+  grid-area: text;
+  gap: var(--space-4);
+  max-inline-size: 26rem;
+}
+
+/* On a rod that goes up behind the awning, so it swings when the shop opens */
+.scale {
+  position: relative;
+  grid-area: scale;
+  inline-size: clamp(7.5rem, 32vw, 21rem);
+  transform-origin: 50% -8rem;
+  animation: swing 3.2s ease-out;
+}
+
+.scale::before {
+  position: absolute;
+  inset-block: -30rem 95%;
+  inset-inline-start: calc(50% - 0.2rem);
+  inline-size: 0.4rem;
+  background: var(--color-sign);
+  content: '';
+}
+
+.scale > svg {
+  position: relative;
+}
+
+@keyframes paint {
+  from {
+    opacity: 0;
+    rotate: -4deg;
+    scale: 0.8;
+  }
+}
+
+@keyframes swing {
+  0% {
+    rotate: 14deg;
+  }
+
+  20% {
+    rotate: -9deg;
+  }
+
+  40% {
+    rotate: 6deg;
+  }
+
+  60% {
+    rotate: -3.5deg;
+  }
+
+  80% {
+    rotate: 1.5deg;
+  }
+}
+
+@media (min-width: 52rem) {
+  .window {
+    --tile-size: 4.5rem;
+  }
+
+  .content {
+    grid-template: 'title scale' auto 'text scale' 1fr / 1fr auto;
+    padding-block: var(--space-12);
+  }
+
+  .text {
+    font-size: var(--text-heading);
+  }
 }

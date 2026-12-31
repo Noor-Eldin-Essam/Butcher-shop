@@ -13,7 +13,7 @@ export function AccountMenu({ user }: { user: User | null }) {
   if (!user) {
     return (
       <div className={styles.account}>
-        <Link className={styles.accountButton} to={loginPath}>
+        <Link viewTransition className={styles.accountButton} to={loginPath}>
           {texts.logIn}
         </Link>
       </div>
@@ -24,7 +24,7 @@ export function AccountMenu({ user }: { user: User | null }) {
       <span className={styles.greeting}>
         {texts.loggedInAs} <bdi>{user.name}</bdi>
       </span>
-      <Link className={styles.accountButton} to={localizePath('/orders', language)}>
+      <Link viewTransition className={styles.accountButton} to={localizePath('/orders', language)}>
         {texts.myOrders}
       </Link>
       <button type="submit" className={styles.accountButton}>

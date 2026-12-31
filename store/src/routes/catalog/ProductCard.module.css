@@ -3,8 +3,56 @@
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-enamel);
+  box-shadow: var(--shade-card);
+  transition:
+    translate 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    box-shadow: 0 0.75rem 0 var(--color-tile);
+    translate: 0 -0.5rem;
+  }
+
+  .card:hover .picture > * {
+    scale: 1.07;
+  }
+}
+
+/* Comes up, and is stamped once it is there */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .card:not([data-seen]) {
+    opacity: 0;
+  }
+
+  .card[data-seen] {
+    animation: rise 0.55s calc(var(--order) * 80ms) var(--ease-out) backwards;
+  }
+
+  .card[data-seen] :is(.picture, .fadedPicture) > * {
+    animation: stamp 0.5s calc(var(--order) * 80ms + 0.3s) var(--ease-spring) backwards;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 3rem;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+
+.picture > * {
+  transition: scale 0.6s var(--ease-out);
 }
 
 .picture,
@@ -27,6 +75,10 @@
   grid-template-rows: auto auto 1fr;
   gap: var(--space-2);
   padding: var(--space-4);
+}
+
+.details h2 {
+  font-size: 1.3125rem;
 }
 
 .details h2,
@@ -56,4 +108,5 @@
   border-radius: 99rem;
   background: var(--color-stamp);
   color: var(--color-enamel);
+  rotate: -4deg;
 }

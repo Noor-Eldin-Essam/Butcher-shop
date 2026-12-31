@@ -1,0 +1,58 @@
+.dial {
+  display: block;
+  inline-size: 100%;
+}
+
+.rim {
+  fill: var(--color-sign);
+}
+
+.face {
+  fill: var(--color-enamel);
+}
+
+.long,
+.short {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+
+.short {
+  stroke-width: 2;
+}
+
+.dial[data-small] .long {
+  stroke-width: 14;
+}
+
+.number,
+.name {
+  fill: var(--color-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.number {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.name {
+  fill: var(--color-tile);
+  font-family: var(--font-brand);
+  font-size: 38px;
+}
+
+.needle {
+  fill: var(--color-stamp);
+  transform-origin: 160px 160px;
+  transition: rotate 1s var(--ease-spring);
+  animation: weigh 1.3s var(--ease-spring);
+}
+
+/* From empty to the weight */
+@keyframes weigh {
+  from {
+    rotate: -120deg;
+  }
+}

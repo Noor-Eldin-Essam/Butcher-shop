@@ -13,9 +13,11 @@
   --color-stamp: #a3123a;
   --color-stamp-dark: #7f0c2c;
   --color-stamp-tint: #fbe9ee;
+  /* The sign painter's yellow. On the dark tiles only: it cannot be read on white */
+  --color-sign: #ffc42e;
 
   --font-body: 'Alexandria Variable', system-ui, sans-serif;
-  /* The shop's name and its stamp only */
+  /* Drawn from the lettering of Egyptian film posters: the shop's name, its stamp and the page titles */
   --font-brand: 'Rakkas', var(--font-body);
 
   --text-small: 0.875rem;
@@ -35,6 +37,13 @@
   --page-padding: clamp(1rem, 4vw, 2.5rem);
 
   --radius: 0.5rem;
+  --radius-card: 1.25rem;
+  /* Under a card: the solid shade a sign painter gives to letters */
+  --shade-card: 0 0.25rem 0 color-mix(in srgb, var(--color-tile) 16%, transparent);
+
+  /* Goes a little past the end and comes back, as a spring scale does */
+  --ease-spring: linear(0, 0.42 9%, 0.98 20%, 1.17 28%, 1.13 36%, 0.96 50%, 1.02 66%, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --focus-ring: 3px solid color-mix(in srgb, var(--color-tile) 55%, transparent);
 }
 
@@ -60,9 +69,10 @@ p {
 }
 
 h1 {
-  font-size: var(--text-title);
-  font-weight: 700;
-  line-height: 1.4;
+  font-family: var(--font-brand);
+  font-size: clamp(2.25rem, 8vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 h2 {
@@ -90,4 +100,24 @@ input {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* From one page to the next, and from one filter to another */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
 }

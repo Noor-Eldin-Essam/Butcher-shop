@@ -4,6 +4,8 @@
     linear-gradient(var(--color-tile-line) 2px, transparent 2px) center / var(--tile-size) var(--tile-size),
     linear-gradient(90deg, var(--color-tile-line) 2px, transparent 2px) center / var(--tile-size) var(--tile-size),
     var(--color-tile);
+  /* Stays where it is when the page under it changes */
+  view-transition-name: sign;
 }
 
 .content {
@@ -13,7 +15,7 @@
   gap: var(--space-4);
   max-inline-size: var(--page-width);
   margin-inline: auto;
-  padding: var(--space-6) var(--page-padding);
+  padding: var(--space-4) var(--page-padding);
 }
 
 .content :focus-visible {
@@ -23,10 +25,15 @@
 .brand {
   color: var(--color-enamel);
   font-family: var(--font-brand);
-  font-size: clamp(2.75rem, 9vw, 4.5rem);
+  font-size: clamp(2.5rem, 9vw, 3.75rem);
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
+  transition: rotate 0.5s var(--ease-spring);
+}
+
+.brand:hover {
+  rotate: -2deg;
 }
 
 .actions {
@@ -48,8 +55,9 @@
   min-inline-size: 0;
 }
 
+/* There is no room for it on a phone */
 .greeting {
-  display: flex;
+  display: none;
   gap: 0.3em;
   min-inline-size: 0;
   color: var(--color-enamel);
@@ -69,18 +77,23 @@
   min-block-size: 2.75rem;
   padding-inline: var(--space-4);
   border: 1px solid var(--color-steel-light);
-  border-radius: var(--radius);
+  border-radius: 99rem;
   background: var(--color-tile);
   color: var(--color-enamel);
   font-size: inherit;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .button:hover,
 .accountButton:hover {
-  background: var(--color-tile-dark);
+  border-color: var(--color-enamel);
+  background: var(--color-enamel);
+  color: var(--color-tile);
 }
 
 .accountButton {
@@ -103,11 +116,19 @@
 }
 
 .count {
+  display: inline-block;
   margin-inline-start: var(--space-2);
   padding-inline: var(--space-2);
   border-radius: 99rem;
-  background: var(--color-enamel);
-  color: var(--color-tile);
+  background: var(--color-sign);
+  color: var(--color-ink);
+  animation: pop 0.45s var(--ease-spring);
+}
+
+@keyframes pop {
+  from {
+    scale: 0.4;
+  }
 }
 
 @media (min-width: 52rem) {
@@ -115,15 +136,12 @@
     --tile-size: 4.5rem;
   }
 
-  .content {
-    padding-block: var(--space-8);
-  }
-
   .account {
     flex-basis: auto;
   }
 
   .greeting {
+    display: flex;
     max-inline-size: 18rem;
   }
 

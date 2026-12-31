@@ -1,0 +1,37 @@
+.shadow {
+  position: relative;
+  z-index: 1;
+  /* Hangs over what is under it */
+  margin-block-end: calc(-0.5 * var(--stripe));
+  filter: drop-shadow(0 0.3rem 0 rgb(0 0 0 / 0.16));
+  pointer-events: none;
+
+  --stripe: 2.25rem;
+}
+
+/* Every stripe ends in half a circle */
+.cloth {
+  block-size: calc(1.25 * var(--stripe));
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-stamp) 0 var(--stripe),
+    var(--color-enamel) var(--stripe) calc(2 * var(--stripe))
+  );
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(0.76 * var(--stripe)) no-repeat,
+    radial-gradient(circle closest-side, #000 97%, transparent) 0 100% / var(--stripe) var(--stripe) repeat-x;
+  transform-origin: top;
+  animation: unroll 0.8s var(--ease-spring);
+}
+
+@keyframes unroll {
+  from {
+    scale: 1 0.2;
+  }
+}
+
+@media (min-width: 52rem) {
+  .shadow {
+    --stripe: 3rem;
+  }
+}

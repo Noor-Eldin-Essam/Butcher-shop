@@ -1,5 +1,15 @@
+/* What is wider than the page, such as the shop's window, takes the `full` columns */
 .page {
-  max-inline-size: var(--page-width);
-  margin-inline: auto;
-  padding: var(--space-8) var(--page-padding) var(--space-12);
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(var(--page-padding), 1fr)
+    [content-start] minmax(0, calc(var(--page-width) - 2 * var(--page-padding))) [content-end]
+    minmax(var(--page-padding), 1fr) [full-end];
+  overflow-x: clip;
+  padding-block: var(--space-12);
+}
+
+:where(.page > *) {
+  grid-column: content;
+  inline-size: 100%;
 }

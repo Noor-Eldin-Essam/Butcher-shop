@@ -22,6 +22,10 @@
   background: var(--color-enamel);
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.35s var(--ease-spring);
 }
 
 .options label:hover {
@@ -32,6 +36,11 @@
   border-color: var(--color-tile);
   background: var(--color-tile);
   color: var(--color-enamel);
+  font-weight: 600;
+}
+
+.options label:active {
+  scale: 0.92;
 }
 
 .options label:has(:focus-visible) {
