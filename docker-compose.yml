@@ -1,0 +1,55 @@
+# Production: this is the file Hostinger Docker Manager runs.
+# Hostinger cannot build images, so every service here uses a prebuilt one
+# (docker-compose.build.yml builds and pushes them).
+# For local development use docker-compose.dev.yml.
+services:
+  db:
+    image: postgres:19
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-butcher}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-butcher_shop}
+    volumes:
+      # PostgreSQL 18+ images keep their data here, not in /var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  server:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-server:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    environment:
+      PORT: 4000
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-butcher}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-butcher_shop}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  store:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-store:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${STORE_PORT:-8080}:80"
+    depends_on:
+      - server
+
+  admin:
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/butcher-shop-admin:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_PORT:-8081}:80"
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:
