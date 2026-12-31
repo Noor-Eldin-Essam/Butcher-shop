@@ -1,0 +1,28 @@
+.thumbnail {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 1px dashed var(--color-steel);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+
+.thumbnail:has(img) {
+  border: 0;
+}
+
+.thumbnail:hover {
+  border-color: var(--color-tile);
+  background: var(--color-porcelain);
+}
+
+.thumbnail img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

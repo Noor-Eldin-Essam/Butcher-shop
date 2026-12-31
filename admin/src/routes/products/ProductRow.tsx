@@ -4,6 +4,7 @@ import { StatusBadge } from '../../components/StatusBadge.tsx'
 import { formatPrice, formatWeight } from '../../i18n/numbers.ts'
 import { getProductName } from './productName.ts'
 import styles from './ProductRow.module.css'
+import { ProductThumbnail } from './ProductThumbnail.tsx'
 
 const hiddenTexts = {
   product: 'مخفي',
@@ -16,6 +17,9 @@ export function ProductRow({ product, search }: { product: Product; search: stri
 
   return (
     <li className={styles.row}>
+      <div className={styles.image}>
+        <ProductThumbnail imageUrl={product.imageUrl} name={name} to={`/products/${product.id}/image${search}`} />
+      </div>
       <h3 className={styles.name}>{product.variant.nameAr}</h3>
       <p className={styles.price}>
         <strong>{formatPrice(product.pricePerKg)}</strong> للكيلو

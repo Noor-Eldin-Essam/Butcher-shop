@@ -15,7 +15,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | Routes | `server/src/routes/` | استقبال الطلب، والتأكد من شكل البيانات، والرد وكود الحالة | قواعد بيزنس أو Prisma |
 | Services | `server/src/services/` | قواعد البيزنس، وتحديد إيه اللي يتنفذ في transaction واحدة | `req` و`res` أو Prisma |
-| Repositories | `server/src/repositories/` | القراءة والكتابة في الداتابيز بأسماء مفهومة، زي `findAvailableProducts` | قواعد بيزنس |
+| Repositories | `server/src/repositories/` | القراءة والكتابة في الداتابيز وملفات الصور، بأسماء مفهومة زي `findAvailableProducts` | قواعد بيزنس |
 | Data | `server/src/data/` و`server/prisma/` | الاتصال بالداتابيز، والـ schema، والـ migrations | أي حاجة تانية |
 
 - `server/src/app.ts` بيجمّع الـ routes، و`server/src/index.ts` بيشغّل السيرفر بس، عشان الاختبارات تستخدم التطبيق من غير ما تشغّله.

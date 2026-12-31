@@ -9,9 +9,11 @@
 
 .picture,
 .fadedPicture {
+  position: relative;
   display: grid;
   place-items: center;
-  block-size: 10rem;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
   background: var(--color-stamp-tint);
 }
 

@@ -26,6 +26,7 @@ const toAdminProduct = (product: ProductRow) => ({
   stockLevel: getStockLevel(product.stockGrams),
   descriptionAr: product.descriptionAr,
   descriptionEn: product.descriptionEn,
+  imageUrl: product.imageUrl,
   isActive: product.isActive,
   hiddenBy: getHiddenBy(product),
 })

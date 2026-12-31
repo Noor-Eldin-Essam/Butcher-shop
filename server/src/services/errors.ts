@@ -11,6 +11,7 @@ export type BusinessErrorCode =
   | 'product_exists'
   | 'insufficient_stock'
   | 'list_changed'
+  | 'invalid_image'
 
 /** A rule said no. middleware/errors.ts turns the code into an HTTP status, and the apps turn it into a message. */
 export class BusinessError extends Error {

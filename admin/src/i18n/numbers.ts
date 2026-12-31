@@ -4,12 +4,14 @@ const wholePounds = new Intl.NumberFormat(LOCALE, { style: 'currency', currency:
 const exactPounds = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EGP', minimumFractionDigits: 2 })
 const kilos = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3 })
 const signedKilos = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 3, signDisplay: 'always' })
+const percent = new Intl.NumberFormat(LOCALE, { style: 'percent' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
 
 export const formatPrice = (piasters: number) =>
   (piasters % 100 === 0 ? wholePounds : exactPounds).format(piasters / 100)
 export const formatWeight = (grams: number) => `${kilos.format(grams / 1000)} كيلو`
 export const formatWeightChange = (grams: number) => `${signedKilos.format(grams / 1000)} كيلو`
+export const formatPercent = (fraction: number) => percent.format(fraction)
 export const formatDateTime = (isoDate: string) => dateTime.format(new Date(isoDate))
 
 /**

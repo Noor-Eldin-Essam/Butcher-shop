@@ -40,6 +40,7 @@ services:
     volumes:
       - ./server:/app
       - /app/node_modules
+      - uploads:/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -74,3 +75,4 @@ services:
 
 volumes:
   postgres_data:
+  uploads:

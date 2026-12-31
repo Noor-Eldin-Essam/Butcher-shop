@@ -3,3 +3,4 @@ dist
 src/data/generated
 .env
 *.log
+uploads

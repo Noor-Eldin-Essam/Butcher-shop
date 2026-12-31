@@ -91,6 +91,6 @@ test('never says how much is left', async () => {
   const text = await (await fetch(`${url}/api/store/catalog`)).text()
   assert.doesNotMatch(text, /7777|stock_?grams|stockLevel|hiddenBy/i)
   assert.deepEqual(Object.keys((JSON.parse(text) as Catalog).products[0] ?? {}).toSorted(), [
-    'category', 'descriptionAr', 'descriptionEn', 'id', 'inStock', 'pricePerKg', 'variant',
+    'category', 'descriptionAr', 'descriptionEn', 'id', 'imageUrl', 'inStock', 'pricePerKg', 'variant',
   ])
 })
