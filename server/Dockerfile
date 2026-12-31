@@ -2,7 +2,9 @@ FROM node:24-slim AS base
 # Prisma needs OpenSSL, which the slim image does not include
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-RUN chown node:node /app
+# A new volume on /uploads starts with this folder's owner, so the server can write in it
+RUN mkdir /uploads && chown node:node /app /uploads
+ENV UPLOADS_DIR=/uploads
 USER node
 EXPOSE 4000
 # Stops Prisma from checking for updates

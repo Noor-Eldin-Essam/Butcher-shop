@@ -1,6 +1,6 @@
 # T05: صور الأصناف
 
-**الحالة:** `todo`
+**الحالة:** `in-progress`
 **المواصفات:** [architecture.md](../architecture.md)، [database.md](../database.md)، [frontend.md](../frontend.md)
 **معتمدة على:** [T03](T03-admin-catalog.md)، و[T04](T04-store-catalog.md)
 
@@ -62,3 +62,4 @@
 | التاريخ | من | إلى | ملاحظات |
 | --- | --- | --- | --- |
 | 2026-12-31 | - | `todo` | الخطة اتكتبت. ‏`sharp` 0.35.6 مع Express 5 اتجرّبوا في فولدر مؤقت: التحويل، والملف المزيف، و SVG، والحجم الزيادة. |
+| 2026-12-31 | `todo` | `in-progress` | صاحب المشروع طلب التنفيذ بعد فتح الـ pull request بتاع T04. الـ branch ‏`T05-product-images` مبني على `T04-store-catalog` لأنه لسه ما اتدمجش. |
