@@ -15,6 +15,7 @@ const SERVER_CODES = [
   'list_changed',
   'invalid_image',
   'invalid_phone',
+  'invalid_wallet_number',
   'settings_incomplete',
   'order_changed',
   'order_paid',

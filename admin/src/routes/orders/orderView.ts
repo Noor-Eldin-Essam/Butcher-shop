@@ -1,6 +1,6 @@
 import type { OrderGroup } from '../../api/orders.ts'
 
-export const ORDER_GROUPS: OrderGroup[] = ['new', 'active', 'delivered', 'cancelled']
+export const ORDER_GROUPS: OrderGroup[] = ['new', 'active', 'receipts', 'delivered', 'cancelled']
 
 /** Which orders the address asks for. Whatever it does not say, or says wrong, is the first page of the new ones. */
 export function readOrderView(params: URLSearchParams): { group: OrderGroup; page: number } {

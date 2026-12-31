@@ -12,8 +12,9 @@ export const statusNames: Record<OrderStatus, string> = {
 export const groupNames: Record<OrderGroup, string> = {
   new: 'الجديدة',
   active: 'الشغالة',
+  receipts: 'إيصالات للمراجعة',
   delivered: 'اتسلّمت',
   cancelled: 'اتلغت',
 }
 
-export const paymentNames: Record<PaymentMethod, string> = { cash: 'كاش عند الاستلام', transfer: 'تحويل' }
+export const paymentNames: Record<PaymentMethod, string> = { cash: 'كاش عند الاستلام', instapay: 'تحويل إنستاباي', wallet: 'تحويل محفظة' }

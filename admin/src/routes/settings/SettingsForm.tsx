@@ -7,6 +7,7 @@ import { Field } from '../../components/Field.tsx'
 import { FormError } from '../../components/FormError.tsx'
 import { toPriceInput } from '../../i18n/numbers.ts'
 import styles from './SettingsForm.module.css'
+import { TransferAccounts } from './TransferAccounts.tsx'
 
 type SettingsFormProps = {
   settings: Settings
@@ -59,21 +60,7 @@ export function SettingsForm({ settings, error, isSaved, isSubmitting }: Setting
           />
         </Field>
       </section>
-      <section className={styles.card}>
-        <h2>الدفع بالتحويل</h2>
-        <Field label="رقم المحفظة أو عنوان إنستاباي" hint="لو سيبته فاضي، العميل هيلاقي الدفع عند الاستلام بس.">
-          <input
-            name="transferAccount"
-            dir="ltr"
-            autoComplete="off"
-            maxLength={100}
-            defaultValue={settings.transferAccount ?? ''}
-          />
-        </Field>
-        <Field label="اسم صاحب الحساب" hint="عشان العميل يتأكد إنه بيحوّل للحساب الصح.">
-          <input name="transferName" autoComplete="off" maxLength={80} defaultValue={settings.transferName ?? ''} />
-        </Field>
-      </section>
+      <TransferAccounts settings={settings} />
       <FormError code={error} />
       <div className={styles.save}>
         <Button type="submit" disabled={isSubmitting}>

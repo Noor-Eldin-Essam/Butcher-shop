@@ -3,7 +3,7 @@ import type { OrderSummary } from '../../api/orders.ts'
 import { OrderStatusBadge } from '../../components/OrderStatusBadge.tsx'
 import { StatusBadge } from '../../components/StatusBadge.tsx'
 import { formatCount, formatDateTime, formatPrice } from '../../i18n/numbers.ts'
-import { isWaitingForTransfer, needsRefund } from '../order/payment.ts'
+import { hasNewReceipt, isWaitingForTransfer, needsRefund } from '../order/payment.ts'
 import styles from './OrderRow.module.css'
 
 export function OrderRow({ order }: { order: OrderSummary }) {
@@ -20,7 +20,9 @@ export function OrderRow({ order }: { order: OrderSummary }) {
         </span>
         <span className={styles.badges}>
           <OrderStatusBadge status={order.status} />
-          {isWaitingForTransfer(order) && <StatusBadge tone="warning">مستني التحويل</StatusBadge>}
+          {isWaitingForTransfer(order) && (
+            <StatusBadge tone="warning">{hasNewReceipt(order) ? 'راجع الإيصال' : 'مستني التحويل'}</StatusBadge>
+          )}
           {needsRefund(order) && <StatusBadge tone="danger">رجّع الفلوس</StatusBadge>}
         </span>
       </Link>

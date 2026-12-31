@@ -8,9 +8,10 @@ import type { dashboardLoader } from './loader.ts'
 import { OrderAlerts } from './OrderAlerts.tsx'
 
 export function DashboardLayout() {
-  const { user, pending } = useLoaderData<typeof dashboardLoader>()
+  const { user, summary } = useLoaderData<typeof dashboardLoader>()
+  const { pending, receipts } = summary
   const sound = useOrderSound()
-  const { isConnected } = useNewOrders(pending, sound.play)
+  const { isConnected } = useNewOrders(summary, sound.play)
   useTitleCount(pending.count)
 
   return (
@@ -39,7 +40,12 @@ export function DashboardLayout() {
         </Form>
       </header>
       <main className={styles.content}>
-        <OrderAlerts isConnected={isConnected} isSoundOn={sound.isOn} onTurnSoundOn={sound.turnOn} />
+        <OrderAlerts
+          isConnected={isConnected}
+          receiptCount={receipts.count}
+          isSoundOn={sound.isOn}
+          onTurnSoundOn={sound.turnOn}
+        />
         <Outlet />
       </main>
     </div>

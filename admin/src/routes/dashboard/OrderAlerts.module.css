@@ -1,4 +1,5 @@
 .lost,
+.receipts,
 .sound {
   margin-block-end: var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -8,6 +9,11 @@
 .lost {
   background: var(--color-stamp-tint);
   color: var(--color-stamp-dark);
+}
+
+.receipts {
+  background: var(--color-brass-tint);
+  color: var(--color-ink);
 }
 
 .sound {

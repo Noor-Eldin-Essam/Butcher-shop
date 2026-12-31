@@ -4,7 +4,8 @@ import { StatusBadge } from '../../components/StatusBadge.tsx'
 import { formatDateTime, formatPrice } from '../../i18n/numbers.ts'
 import { paymentNames } from '../../i18n/orders.ts'
 import styles from './OrderPayment.module.css'
-import { isWaitingForTransfer, needsRefund } from './payment.ts'
+import { hasNewReceipt, isWaitingForTransfer, needsRefund } from './payment.ts'
+import { Receipt } from './Receipt.tsx'
 
 /** The total, and whether the money came. `isFinal` once everything is weighed. */
 export function OrderPayment({ order, isFinal }: { order: Order; isFinal: boolean }) {
@@ -30,9 +31,10 @@ export function OrderPayment({ order, isFinal }: { order: Order; isFinal: boolea
         </p>
       )}
       {needsRefund(order) && <p className={styles.refund}>الأوردر اتلغى بعد الدفع. رجّع للعميل {formatPrice(order.total)}.</p>}
+      {order.receiptAt && <Receipt id={order.id} receiptAt={order.receiptAt} />}
       {isWaitingForTransfer(order) && (
         <div className={styles.transfer}>
-          <StatusBadge tone="warning">مستني التحويل</StatusBadge>
+          <StatusBadge tone="warning">{hasNewReceipt(order) ? 'راجع الإيصال' : 'مستني التحويل'}</StatusBadge>
           {isFinal ? (
             <ButtonLink look="quiet" to="paid">
               التحويل وصل
