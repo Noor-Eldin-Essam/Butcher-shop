@@ -2,19 +2,11 @@ import { replace } from 'react-router'
 import type { ActionFunctionArgs } from 'react-router'
 import { logIn } from '../../api/auth.ts'
 import { ApiError } from '../../api/client.ts'
+import { getReturnPath } from './returnPath.ts'
 
 const readText = (form: FormData, name: string) => {
   const value = form.get(name)
   return typeof value === 'string' ? value : ''
-}
-
-/** Where the user was going before login. Anything outside this app is ignored. */
-function getReturnPath(requestUrl: string): string {
-  const { origin, searchParams } = new URL(requestUrl)
-  const from = searchParams.get('from') ?? '/'
-  if (!URL.canParse(from, origin)) return '/'
-  const target = new URL(from, origin)
-  return target.origin === origin ? target.pathname + target.search : '/'
 }
 
 export async function loginAction({ request }: ActionFunctionArgs) {

@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # The server's tests need a database, so they have their own job
+      - if: matrix.project == 'admin'
+        run: npm test
 
   test:
     runs-on: ubuntu-latest
