@@ -50,7 +50,7 @@ test('registering makes a customer and logs them in', async () => {
   assert.equal(response.status, 201)
   assert.match(response.headers.get('set-cookie') ?? '', /^session=[\w-]{43}; .*HttpOnly; SameSite=Lax$/)
   const { user } = (await response.json()) as { user: Record<string, unknown> }
-  assert.deepEqual(user, { id: user.id, name: 'منى سعيد', email: 'mona@example.com', role: 'customer' })
+  assert.deepEqual(user, { id: user.id, name: 'منى سعيد', email: 'mona@example.com', phone: '01012345678', role: 'customer' })
 
   assert.equal((await get('/api/auth/me', cookieOf(response))).status, 200)
   assert.equal((await logIn('mona@example.com', newCustomer.password)).status, 200)

@@ -1,0 +1,55 @@
+import { Router } from 'express'
+import type { Response } from 'express'
+import { BusinessError } from '../../services/errors.ts'
+import { getCustomerOrder, PAYMENT_METHODS, placeOrder } from '../../services/orders.ts'
+import type { OrderRequest } from '../../services/orders.ts'
+import { getId, isId, isObject, parseOptionalText, sendInvalidRequest } from '../parse.ts'
+
+const UUID = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
+const MAX_ADDRESS_LENGTH = 300
+const MAX_NOTES_LENGTH = 300
+
+/** Each product once, because two lines for the same one would each look like they fit in the stock. */
+function parseItems(value: unknown): OrderRequest['items'] | null {
+  if (!Array.isArray(value)) return null
+  const items = value.flatMap((item: unknown) =>
+    isObject(item) && isId(item.productId) && typeof item.grams === 'number'
+      ? { productId: item.productId, grams: item.grams }
+      : [],
+  )
+  const isUnique = new Set(items.map(({ productId }) => productId)).size === value.length
+  return isUnique ? items : null
+}
+
+/** Checks the shape only. Any price in the body other than the expected total is left out. */
+function parseOrder(body: unknown): Omit<OrderRequest, 'userId'> | null {
+  if (!isObject(body)) return null
+  const { requestId, contactName, contactPhone, expectedTotal } = body
+  const items = parseItems(body.items)
+  const address = parseOptionalText(body.address, MAX_ADDRESS_LENGTH)
+  const notes = parseOptionalText(body.notes ?? null, MAX_NOTES_LENGTH)
+  const paymentMethod = PAYMENT_METHODS.find((known) => known === body.paymentMethod)
+  if (typeof requestId !== 'string' || !UUID.test(requestId) || !items || !paymentMethod) return null
+  if (typeof contactName !== 'string' || typeof contactPhone !== 'string' || typeof expectedTotal !== 'number') return null
+  if (address === undefined || notes === undefined) return null
+  return { requestId, items, contactName, contactPhone, address: address ?? '', notes, paymentMethod, expectedTotal }
+}
+
+/** requireRole put the user there. */
+function getUserId(res: Response): number {
+  const { user } = res.locals
+  if (!user) throw new BusinessError('unauthenticated')
+  return user.id
+}
+
+export const orderRoutes = Router()
+
+orderRoutes.post('/', async (req, res) => {
+  const order = parseOrder(req.body)
+  if (!order) return sendInvalidRequest(res)
+  res.status(201).json({ order: await placeOrder({ ...order, userId: getUserId(res) }) })
+})
+
+orderRoutes.get('/:id', async (req, res) => {
+  res.json({ order: await getCustomerOrder(getId(req), getUserId(res)) })
+})

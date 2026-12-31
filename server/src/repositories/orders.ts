@@ -1,0 +1,92 @@
+import { prisma } from '../data/client.ts'
+import type { PaymentMethod } from '../data/generated/enums.ts'
+import type { Settings } from './settings.ts'
+
+const itemsInOrder = { items: { orderBy: { id: 'asc' as const } } }
+
+export type NewOrder = {
+  contactName: string
+  contactPhone: string
+  address: string
+  notes: string | null
+  paymentMethod: PaymentMethod
+  deliveryFee: number
+  total: number
+  items: {
+    productId: number
+    categoryNameAr: string
+    categoryNameEn: string
+    variantNameAr: string
+    variantNameEn: string
+    pricePerKg: number
+    requestedGrams: number
+    lineTotal: number
+  }[]
+}
+
+/** What an order is decided on. The products and the customer are locked, so it stays true until the order is saved. */
+export type OrderFacts = {
+  settings: Settings
+  pendingCount: number
+  products: Awaited<ReturnType<typeof findProducts>>
+}
+
+type Transaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
+
+const findProducts = (tx: Transaction, ids: number[]) =>
+  tx.product.findMany({ where: { id: { in: ids } }, include: { category: true, variant: true } })
+
+/**
+ * Saves an order, takes its weights from the stock and records why, all or nothing. `decide` turns the facts into the
+ * order, or throws to refuse it. If this customer already made an order with this request id, returns that one.
+ */
+export function createOrder(
+  request: { userId: number; requestId: string; productIds: number[] },
+  decide: (facts: OrderFacts) => NewOrder,
+) {
+  const { userId, requestId, productIds } = request
+  return prisma.$transaction(
+    async (tx) => {
+      // One order at a time per customer, so the same request twice and the limit on pending orders both hold
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR NO KEY UPDATE`
+      const existing = await tx.order.findUnique({
+        where: { userId_requestId: { userId, requestId } },
+        include: itemsInOrder,
+      })
+      if (existing) return existing
+
+      // Always in the order of the id, so two orders for the same products cannot wait for each other
+      await tx.$queryRaw`SELECT id FROM products WHERE id = ANY(${productIds}) ORDER BY id FOR NO KEY UPDATE`
+      const { items, ...details } = decide({
+        settings: await tx.shopSettings.findUniqueOrThrow({ where: { id: 1 } }),
+        pendingCount: await tx.order.count({ where: { userId, status: 'pending' } }),
+        products: await findProducts(tx, productIds),
+      })
+
+      const order = await tx.order.create({
+        data: { ...details, userId, requestId, items: { create: items } },
+        include: itemsInOrder,
+      })
+      for (const { productId, requestedGrams } of items) {
+        await tx.product.update({ where: { id: productId }, data: { stockGrams: { decrement: requestedGrams } } })
+      }
+      await tx.stockMovement.createMany({
+        data: items.map(({ productId, requestedGrams }) => ({
+          productId,
+          orderId: order.id,
+          userId,
+          changeGrams: -requestedGrams,
+          reason: 'sale' as const,
+        })),
+      })
+      return order
+    },
+    // Orders for the same product wait in line, so a busy moment needs more than the default 2 and 5 seconds
+    { maxWait: 10_000, timeout: 10_000 },
+  )
+}
+
+/** Null when there is no such order, or when it belongs to somebody else. */
+export function findCustomerOrder(id: number, userId: number) {
+  return prisma.order.findUnique({ where: { id, userId }, include: itemsInOrder })
+}
