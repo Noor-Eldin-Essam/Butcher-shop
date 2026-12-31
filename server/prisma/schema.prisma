@@ -26,9 +26,12 @@ model User {
   phone          String?
   passwordHash   String          @map("password_hash")
   role           UserRole        @default(customer)
+  /// The shop stopped this customer from logging in. Null when they can
+  blockedAt      DateTime?       @map("blocked_at") @db.Timestamptz(3)
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions       Session[]
+  passwordResets PasswordReset[]
   orders         Order[]
   addresses      SavedAddress[]
   stockMovements StockMovement[]
@@ -51,6 +54,18 @@ model SavedAddress {
 
   @@index([userId, usedAt])
   @@map("saved_addresses")
+}
+
+/// A link for a new password, until it is used or too old.
+model PasswordReset {
+  /// SHA-256 of the token in the link. The token itself is never stored.
+  tokenHash String   @id @map("token_hash")
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_resets")
 }
 
 model Session {

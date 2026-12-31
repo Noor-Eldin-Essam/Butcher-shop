@@ -43,3 +43,10 @@ export async function replaceCustomerPassword(id: number, passwordHash: string):
     prisma.user.update({ where: { id, role: 'customer' }, data: { passwordHash, sessions: { deleteMany: {} } } }),
   )
 }
+
+/** Blocking also ends every session and password link the customer has. An admin counts as a missing row. */
+export async function setCustomerBlocked(id: number, isBlocked: boolean): Promise<void> {
+  const ending = { sessions: { deleteMany: {} }, passwordResets: { deleteMany: {} } }
+  const data = isBlocked ? { blockedAt: new Date(), ...ending } : { blockedAt: null }
+  await translateErrors(prisma.user.update({ where: { id, role: 'customer' }, data }))
+}

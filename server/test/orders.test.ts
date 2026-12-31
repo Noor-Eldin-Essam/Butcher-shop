@@ -89,6 +89,7 @@ test('a new shop is closed, and refuses orders', async () => {
     deliveryAreaAr: null,
     deliveryAreaEn: null,
     contactPhone: null,
+    canResetPassword: false,
     paymentMethods: ['cash'],
   })
   await refuses(order({ items: [{ productId: 1, grams: 250 }] }), 409, { error: 'orders_closed' })

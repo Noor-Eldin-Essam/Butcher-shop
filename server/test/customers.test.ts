@@ -151,7 +151,7 @@ test('the list says when there are more than it shows, and never sends password 
   assert.equal(customers.length, 50)
   assert.equal(customers[0]?.email, 'crowd50@example.com')
   assert.equal(hasMore, true)
-  assert.deepEqual(Object.keys(customers[0] ?? {}).toSorted(), ['createdAt', 'email', 'id', 'name', 'phone'])
+  assert.deepEqual(Object.keys(customers[0] ?? {}).toSorted(), ['blockedAt', 'createdAt', 'email', 'id', 'name', 'phone'])
   assert.equal((await get('/api/admin/customers?search=a&search=b', adminCookie)).status, 400)
 })
 

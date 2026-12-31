@@ -4,6 +4,7 @@ import { getSessionToken, requireRole, SESSION_COOKIE, sessionCookieOptions } fr
 import { limitRequests } from '../middleware/limits.ts'
 import { getSessionUser, logIn, logOut, register, SESSION_LIFETIME_MS } from '../services/auth.ts'
 import type { App } from '../services/auth.ts'
+import { requestPasswordReset, resetPassword } from '../services/passwordResets.ts'
 import { isObject, sendInvalidRequest } from './parse.ts'
 
 export const authRoutes = Router()
@@ -23,6 +24,12 @@ const limitRegistrations = limitRequests({
   skipFailedRequests: true,
   requestWasSuccessful: (_req, res) => res.statusCode < 400 || res.statusCode === 409,
 })
+
+// Each one may send an email. How many go to one person is limited in the service
+const limitResetRequests = limitRequests({ windowMs: 60 * 60 * 1000, limit: 20 })
+
+// A link cannot be guessed. This is only against work for nothing
+const limitResets = limitRequests({ windowMs: 60 * 60 * 1000, limit: 20 })
 
 const isApp = (value: unknown): value is App => value === 'store' || value === 'admin'
 
@@ -59,6 +66,21 @@ authRoutes.post('/register', limitRegistrations, async (req, res) => {
   const { user, token } = await register(input)
   setSessionCookie(res, token)
   res.status(201).json({ user })
+})
+
+authRoutes.post('/forgot-password', limitResetRequests, async (req, res) => {
+  const body: unknown = req.body
+  if (!isObject(body) || typeof body.email !== 'string') return sendInvalidRequest(res)
+  await requestPasswordReset({ email: body.email, language: body.language === 'en' ? 'en' : 'ar' })
+  res.sendStatus(204)
+})
+
+authRoutes.post('/reset-password', limitResets, async (req, res) => {
+  const body: unknown = req.body
+  if (!isObject(body) || typeof body.token !== 'string' || typeof body.password !== 'string') return sendInvalidRequest(res)
+  const { user, token } = await resetPassword({ token: body.token, password: body.password })
+  setSessionCookie(res, token)
+  res.json({ user })
 })
 
 authRoutes.post('/logout', async (req, res) => {

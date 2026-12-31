@@ -8,6 +8,8 @@ export type StoreSettings = {
   deliveryAreaAr: string | null
   deliveryAreaEn: string | null
   contactPhone: string | null
+  /** By a link in an email. Without a mail service the shop does it by phone */
+  canResetPassword: boolean
   /** Cash, and the transfers that the shop has an account for */
   paymentMethods: PaymentMethod[]
 }

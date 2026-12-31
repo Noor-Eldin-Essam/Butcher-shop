@@ -32,5 +32,5 @@ test('never leaves the app', () => {
 })
 
 test('does not return to the login, register or logout page', () => {
-  for (const path of ['/login', '/login/', '/Login', '/login?from=/x', '/en/login', '/register', '/en/logout']) assert.equal(returnPathFor(path), '/', path)
+  for (const path of ['/login', '/login/', '/Login', '/login?from=/x', '/en/login', '/register', '/en/logout', '/forgot-password', '/en/reset-password']) assert.equal(returnPathFor(path), '/', path)
 })

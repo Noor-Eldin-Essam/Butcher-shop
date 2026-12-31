@@ -1,6 +1,7 @@
 import { findSettings, updateSettings } from '../repositories/settings.ts'
 import type { Settings } from '../repositories/settings.ts'
 import { BusinessError } from './errors.ts'
+import { canResetPassword } from './passwordResets.ts'
 import { normalizePhone, normalizeShopPhone } from './phone.ts'
 
 // 1,000 EGP. Stops a slip of the finger, and keeps order totals within the column's range
@@ -54,6 +55,7 @@ export async function getStoreSettings() {
     deliveryAreaAr,
     deliveryAreaEn,
     contactPhone,
+    canResetPassword,
     paymentMethods: PAYMENT_METHODS.filter((method) => isPaymentAvailable(settings, method)),
   }
 }

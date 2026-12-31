@@ -19,7 +19,9 @@ export function LoginRoute() {
           <p>
             {texts.noAccount} <Link to={localizePath('/register', language) + search}>{texts.goToRegister}</Link>
           </p>
-          <p>{texts.forgotPassword}</p>
+          <p>
+            <Link to={localizePath('/forgot-password', language)}>{texts.forgotPassword}</Link>
+          </p>
         </>
       }
     >

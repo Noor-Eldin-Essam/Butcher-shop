@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { resetCustomerPassword, searchCustomers } from '../../services/customers.ts'
+import { blockCustomer, resetCustomerPassword, searchCustomers } from '../../services/customers.ts'
 import { getId, parseOptionalText, sendInvalidRequest } from '../parse.ts'
 
 const MAX_SEARCH_LENGTH = 254
@@ -14,4 +14,14 @@ customerRoutes.get('/', async (req, res) => {
 
 customerRoutes.post('/:id/reset-password', async (req, res) => {
   res.json({ password: await resetCustomerPassword(getId(req)) })
+})
+
+customerRoutes.post('/:id/block', async (req, res) => {
+  await blockCustomer(getId(req), true)
+  res.sendStatus(204)
+})
+
+customerRoutes.post('/:id/unblock', async (req, res) => {
+  await blockCustomer(getId(req), false)
+  res.sendStatus(204)
 })

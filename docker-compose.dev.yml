@@ -37,6 +37,10 @@ services:
       # Login for the local admin app only
       ADMIN_EMAIL: admin@example.com
       ADMIN_PASSWORD: local-admin-password
+      STORE_URL: http://localhost:5173
+      SMTP_HOST: mail
+      SMTP_PORT: 1025
+      MAIL_FROM: shop@example.com
     volumes:
       - ./server:/app
       - /app/node_modules
@@ -44,6 +48,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Keeps every email instead of sending it. Read them on http://localhost:8025
+  mail:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
 
   store:
     build:
