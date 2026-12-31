@@ -1,4 +1,5 @@
 .thumbnail {
+  position: relative;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -25,4 +26,15 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+
+.count {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  min-inline-size: 1.5rem;
+  border-start-start-radius: var(--radius);
+  background: var(--color-tile-dark);
+  color: var(--color-enamel);
+  font-weight: 700;
 }

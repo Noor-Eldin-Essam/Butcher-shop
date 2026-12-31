@@ -12,6 +12,7 @@ export type BusinessErrorCode =
   | 'insufficient_stock'
   | 'list_changed'
   | 'invalid_image'
+  | 'too_many_images'
   | 'invalid_email'
   | 'invalid_phone'
   | 'invalid_wallet_number'

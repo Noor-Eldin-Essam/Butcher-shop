@@ -1,52 +1,33 @@
-import { useState } from 'react'
 import { Button } from '../../components/Button.tsx'
 import { Dialog } from '../../components/Dialog.tsx'
 import { FormError } from '../../components/FormError.tsx'
-import styles from './ImageDialog.module.css'
-import { ImageField } from './ImageField.tsx'
-import { getImageProblem } from './imageRules.ts'
+import { AddImages } from './AddImages.tsx'
+import { MAX_IMAGES } from './imageRules.ts'
+import { ProductImages } from './ProductImages.tsx'
 import { getProductName } from './productName.ts'
 import { UploadProgress } from './UploadProgress.tsx'
-import { useImageChange } from './useImageChange.ts'
 import { useCloseDialog, useProduct } from './useProduct.ts'
+import { useProductImages } from './useProductImages.ts'
 
 export function ImageDialog() {
   const product = useProduct()
   const close = useCloseDialog()
-  const [file, setFile] = useState<File | null>(null)
-  const [brokenFile, setBrokenFile] = useState<File | null>(null)
-  const change = useImageChange(product.id, close)
-  const fileProblem = file ? (file === brokenFile ? 'invalid_image' : getImageProblem(file)) : undefined
-  const choose = (chosen: File | null) => {
-    setFile(chosen)
-    change.clearError()
-  }
-  const isBusy = change.progress !== null || change.isRemoving
+  const { upload, isBusy, problem, add, makeMain, remove } = useProductImages(product.id)
+  const { imageUrls } = product
 
   return (
-    <Dialog title={`صورة ${getProductName(product)}`} onClose={close}>
-      <ImageField
-        file={fileProblem ? null : file}
-        currentUrl={product.imageUrl}
-        disabled={isBusy}
-        onChoose={choose}
-        onBroken={setBrokenFile}
-      />
-      {change.progress !== null && <UploadProgress value={change.progress} />}
-      <FormError code={isBusy ? undefined : (fileProblem ?? change.error)} />
-      <div className={styles.buttons}>
-        <Button disabled={!file || fileProblem !== undefined || isBusy} onClick={() => file && change.upload(file)}>
-          احفظ الصورة
-        </Button>
-        {product.imageUrl && (
-          <Button look="quiet" disabled={isBusy} onClick={change.remove}>
-            {change.isRemoving ? 'بنمسح…' : 'امسح الصورة الحالية'}
-          </Button>
-        )}
-        <Button look="quiet" onClick={close}>
-          إلغاء
-        </Button>
-      </div>
+    <Dialog title={`صور ${getProductName(product)}`} onClose={close}>
+      {imageUrls.length > 0 && (
+        <ProductImages urls={imageUrls} disabled={isBusy} onMakeMain={makeMain} onRemove={remove} />
+      )}
+      {upload && <UploadProgress upload={upload} />}
+      <FormError code={problem?.code} about={problem?.fileName} />
+      {imageUrls.length < MAX_IMAGES ? (
+        <AddImages disabled={isBusy} onChoose={add} />
+      ) : (
+        <p>دي أقصى حاجة: 8 صور للصنف.</p>
+      )}
+      <Button onClick={close}>تمام</Button>
     </Dialog>
   )
 }

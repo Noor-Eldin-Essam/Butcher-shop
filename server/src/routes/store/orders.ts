@@ -66,7 +66,8 @@ export const orderRoutes = Router()
 orderRoutes.post('/', async (req, res) => {
   const order = parseOrder(req.body)
   if (!order) return sendInvalidRequest(res)
-  res.status(201).json({ order: await placeOrder({ ...order, userId: getUserId(res) }) })
+  const placed = await placeOrder({ ...order, userId: getUserId(res) })
+  res.status(placed.isNew ? 201 : 200).json(placed)
 })
 
 orderRoutes.get('/', async (req, res) => {

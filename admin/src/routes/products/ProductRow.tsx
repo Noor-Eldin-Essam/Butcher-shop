@@ -18,7 +18,7 @@ export function ProductRow({ product, search }: { product: Product; search: stri
   return (
     <li className={styles.row}>
       <div className={styles.image}>
-        <ProductThumbnail imageUrl={product.imageUrl} name={name} to={`/products/${product.id}/image${search}`} />
+        <ProductThumbnail imageUrls={product.imageUrls} name={name} to={`/products/${product.id}/image${search}`} />
       </div>
       <h3 className={styles.name}>{product.variant.nameAr}</h3>
       <p className={styles.price}>

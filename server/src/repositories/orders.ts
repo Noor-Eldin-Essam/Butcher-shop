@@ -46,7 +46,7 @@ const findProducts = (tx: Transaction, ids: number[]) =>
 /**
  * Saves an order and its address, takes its weights from the stock and records why, all or nothing. `decide` turns the
  * facts into the order, or throws to refuse it. If this customer already made an order with this request id, returns
- * that one.
+ * that one as it is, and `isNew` is false.
  */
 export function createOrder(
   request: { userId: number; requestId: string; productIds: number[]; maxSavedAddresses: number },
@@ -61,7 +61,7 @@ export function createOrder(
         where: { userId_requestId: { userId, requestId } },
         include: itemsInOrder,
       })
-      if (existing) return existing
+      if (existing) return { order: existing, isNew: false }
 
       // Always in the order of the id, so two orders for the same products cannot wait for each other
       await tx.$queryRaw`SELECT id FROM products WHERE id = ANY(${productIds}) ORDER BY id FOR NO KEY UPDATE`
@@ -89,7 +89,7 @@ export function createOrder(
         })),
       })
       await rememberAddress(tx, userId, address, maxSavedAddresses)
-      return order
+      return { order, isNew: true }
     },
     // Orders for the same product wait in line, so a busy moment needs more than the default 2 and 5 seconds
     { maxWait: 10_000, timeout: 10_000 },

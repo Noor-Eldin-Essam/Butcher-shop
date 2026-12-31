@@ -24,6 +24,7 @@ import { orderLoader } from './routes/order/loader.ts'
 import { OrderRoute } from './routes/order/OrderRoute.tsx'
 import { PaidDialog } from './routes/order/PaidDialog.tsx'
 import { ORDER_ROUTE } from './routes/order/routeId.ts'
+import { ReceiptDialog } from './routes/order/ReceiptDialog.tsx'
 import { ordersLoader } from './routes/orders/loader.ts'
 import { OrdersRoute } from './routes/orders/OrdersRoute.tsx'
 import { addProductAction, editProductAction, stockAction } from './routes/products/actions.ts'
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
               { path: 'status', action: moveOrderAction, loader: backToOrder },
               { path: 'weights', action: weightsAction, loader: backToOrder },
               { path: 'paid', element: <PaidDialog />, action: paidAction },
+              { path: 'receipt', element: <ReceiptDialog /> },
               { path: 'cancel', element: <CancelDialog />, action: cancelAction },
             ],
           },

@@ -39,25 +39,30 @@ before(async () => {
 })
 
 beforeEach(async () => {
-  await prisma.product.updateMany({ data: { imageUrl: null } })
+  await prisma.product.updateMany({ data: { imageUrls: [] } })
   for (const file of await readdir(uploads)) await rm(join(uploads, file))
 })
 
-async function send(method: 'PUT' | 'DELETE', body: Buffer | string, type: string, { who = 'admin' as Who, id = productId } = {}) {
-  const response = await fetch(`${url}/api/admin/products/${id}/image`, {
+type Options = { who?: Who; id?: number }
+
+async function send(method: 'POST' | 'PUT' | 'DELETE', path: string, body: Buffer | string, type: string, { who = 'admin', id = productId }: Options = {}) {
+  const response = await fetch(`${url}/api/admin/products/${id}/images${path}`, {
     method,
     headers: { cookie: cookies[who], 'content-type': type },
     body: typeof body === 'string' ? body : new Uint8Array(body),
   })
-  const answer = (await response.json()) as { error?: string; product?: { imageUrl: string | null } }
-  return { status: response.status, error: answer.error, imageUrl: answer.product?.imageUrl }
+  const answer = (await response.json()) as { error?: string; product?: { imageUrls: string[] } }
+  return { status: response.status, error: answer.error, imageUrls: answer.product?.imageUrls ?? [] }
 }
-const upload = (file: Buffer, type = 'image/jpeg', options = {}) => send('PUT', file, type, options)
-const remove = (options = {}) => send('DELETE', '{}', 'application/json', options)
+const nameOf = (imageUrl: string) => imageUrl.split('/').pop() ?? ''
+const upload = (file: Buffer, type = 'image/jpeg', options: Options = {}) => send('POST', '', file, type, options)
+const remove = (imageUrl: string, options: Options = {}) => send('DELETE', `/${nameOf(imageUrl)}`, '{}', 'application/json', options)
+const makeMain = (imageUrl: string, options: Options = {}) => send('PUT', `/${nameOf(imageUrl)}/main`, '{}', 'application/json', options)
 
 async function uploadGoodImage(): Promise<string> {
-  const { status, imageUrl } = await upload(await picture(40, 30).jpeg().toBuffer())
-  assert.equal(status, 200)
+  const { status, imageUrls } = await upload(await picture(40, 30).jpeg().toBuffer())
+  assert.equal(status, 201)
+  const imageUrl = imageUrls.at(-1)
   assert.ok(imageUrl)
   return imageUrl
 }
@@ -76,8 +81,8 @@ test('turns a phone picture the right way up, makes it smaller, and drops where 
     .toBuffer()
   assert.ok((await sharp(photo).metadata()).exif, 'the photo has details to drop')
 
-  const { imageUrl } = await upload(photo)
-  const response = await fetch(url + imageUrl)
+  const { imageUrls } = await upload(photo)
+  const response = await fetch(url + imageUrls[0])
   assert.equal(response.headers.get('content-type'), 'image/webp')
   assert.match(response.headers.get('cache-control') ?? '', /immutable/)
   const image = Buffer.from(await response.arrayBuffer())
@@ -91,23 +96,23 @@ test('turns a phone picture the right way up, makes it smaller, and drops where 
 
 test('does not make a small picture larger, and takes PNG and WebP too', async () => {
   for (const format of ['png', 'webp'] as const) {
-    const { status, imageUrl } = await upload(await picture(40, 30).toFormat(format).toBuffer(), `image/${format}`)
-    assert.equal(status, 200)
-    const image = Buffer.from(await (await fetch(url + imageUrl)).arrayBuffer())
+    const { status, imageUrls } = await upload(await picture(40, 30).toFormat(format).toBuffer(), `image/${format}`)
+    assert.equal(status, 201)
+    const image = Buffer.from(await (await fetch(url + imageUrls.at(-1))).arrayBuffer())
     assert.equal((await sharp(image).metadata()).width, 40)
   }
 })
 
-test('shows the image in the admin and in the store', async () => {
-  const imageUrl = await uploadGoodImage()
-  const catalog = (await (await fetch(`${url}/api/store/catalog`)).json()) as { products: { imageUrl: string }[] }
-  assert.equal(catalog.products[0]?.imageUrl, imageUrl)
+test('shows the images in the admin and in the store, in their order', async () => {
+  const imageUrls = [await uploadGoodImage(), await uploadGoodImage()]
+  const catalog = (await (await fetch(`${url}/api/store/catalog`)).json()) as { products: { imageUrls: string[] }[] }
+  assert.deepEqual(catalog.products[0]?.imageUrls, imageUrls)
   const headers = { cookie: cookies.admin }
   const admin = (await (await fetch(`${url}/api/admin/products`, { headers })).json()) as typeof catalog
-  assert.equal(admin.products[0]?.imageUrl, imageUrl)
+  assert.deepEqual(admin.products[0]?.imageUrls, imageUrls)
 })
 
-test('refuses what is not a picture, whatever it is called, and keeps the old one', async () => {
+test('refuses what is not a picture, whatever it is called, and keeps the others', async () => {
   const imageUrl = await uploadGoodImage()
   const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>')
   const cut = (await picture(400, 300).jpeg().toBuffer()).subarray(0, 500)
@@ -125,46 +130,52 @@ test('refuses what is not a picture, whatever it is called, and keeps the old on
     assert.deepEqual({ status, error }, { status: 422, error: 'invalid_image' })
   }
   assert.equal((await upload(Buffer.alloc(8 * 1024 * 1024 + 1))).status, 413)
-  assert.equal((await send('PUT', '{}', 'application/json')).status, 400)
-  assert.equal((await send('PUT', 'a=b', 'application/x-www-form-urlencoded')).status, 415)
+  assert.equal((await send('POST', '', '{}', 'application/json')).status, 400)
+  assert.equal((await send('POST', '', 'a=b', 'application/x-www-form-urlencoded')).status, 415)
 
-  assert.deepEqual(await readdir(uploads), [imageUrl.split('/').pop()])
+  assert.deepEqual(await readdir(uploads), [nameOf(imageUrl)])
   assert.equal((await fetch(url + imageUrl)).status, 200)
 })
 
-test('a new image gets a new address, and the old file is deleted', async () => {
-  const first = await uploadGoodImage()
-  const second = await uploadGoodImage()
-  assert.notEqual(second, first)
-  assert.equal((await fetch(url + first)).status, 404)
-  assert.equal((await fetch(url + second)).status, 200)
-  assert.equal((await readdir(uploads)).length, 1)
+test('any image can become the main one, and the others keep their order', async () => {
+  const [first, second, third] = [await uploadGoodImage(), await uploadGoodImage(), await uploadGoodImage()]
+  assert.deepEqual((await makeMain(third)).imageUrls, [third, first, second])
+  assert.equal((await makeMain('/api/images/00000000-0000-0000-0000-000000000000.webp')).status, 404)
 })
 
-test('uploads at the same time leave one file, the one the product points to', async () => {
-  await Promise.all(Array.from({ length: 5 }, uploadGoodImage))
-  const { imageUrl } = await prisma.product.findUniqueOrThrow({ where: { id: productId } })
-  assert.deepEqual(await readdir(uploads), [imageUrl?.split('/').pop()])
+test('a product has eight images at most, also when they arrive together', async () => {
+  const file = await picture(40, 30).jpeg().toBuffer()
+  const answers = await Promise.all(Array.from({ length: 11 }, () => upload(file)))
+  assert.equal(answers.filter(({ status }) => status === 201).length, 8)
+  assert.equal(answers.filter(({ error }) => error === 'too_many_images').length, 3)
+  const { imageUrls } = await prisma.product.findUniqueOrThrow({ where: { id: productId } })
+  assert.deepEqual((await readdir(uploads)).toSorted(), imageUrls.map(nameOf).toSorted())
 })
 
-test('removes the image and its file, and does nothing the second time', async () => {
-  await uploadGoodImage()
+test('removes one image and its file, and does nothing the second time', async () => {
+  const [first, second] = [await uploadGoodImage(), await uploadGoodImage()]
   for (let time = 0; time < 2; time++) {
-    const { status, imageUrl } = await remove()
-    assert.deepEqual({ status, imageUrl }, { status: 200, imageUrl: null })
-    assert.deepEqual(await readdir(uploads), [])
+    const { status, imageUrls } = await remove(first)
+    assert.deepEqual({ status, imageUrls }, { status: 200, imageUrls: [second] })
+    assert.deepEqual(await readdir(uploads), [nameOf(second)])
   }
+  assert.equal((await fetch(url + first)).status, 404)
 })
 
 test('only the admin changes images, and only of products that exist', async () => {
   const imageUrl = await uploadGoodImage()
   const file = await picture(40, 30).jpeg().toBuffer()
-  for (const change of [remove, (options: { who?: Who; id?: number }) => upload(file, 'image/jpeg', options)]) {
+  const changes = [
+    (options: Options) => upload(file, 'image/jpeg', options),
+    (options: Options) => makeMain(imageUrl, options),
+    (options: Options) => remove(imageUrl, options),
+  ]
+  for (const change of changes) {
     assert.equal((await change({ who: 'nobody' })).status, 401)
     assert.equal((await change({ who: 'customer' })).status, 403)
     assert.equal((await change({ id: 999_999 })).status, 404)
   }
-  assert.deepEqual(await readdir(uploads), [imageUrl.split('/').pop()])
+  assert.deepEqual(await readdir(uploads), [nameOf(imageUrl)])
 })
 
 test('serves nothing but its own images', async () => {

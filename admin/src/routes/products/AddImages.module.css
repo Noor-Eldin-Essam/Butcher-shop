@@ -1,0 +1,45 @@
+.add {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 2px dashed var(--color-steel);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.add:hover {
+  border-color: var(--color-tile);
+  background: var(--color-enamel);
+}
+
+.add strong {
+  color: var(--color-tile);
+}
+
+.hint {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
+
+.add:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The input stays there for the keyboard and screen readers, and to drop files on */
+.add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.add input::file-selector-button {
+  cursor: inherit;
+}
+
+.add input:disabled {
+  cursor: progress;
+}

@@ -1,8 +1,9 @@
-import { useActionData, useNavigate, useParams, useRouteLoaderData } from 'react-router'
+import { useNavigate, useParams, useRouteLoaderData } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
 import { Field } from '../../components/Field.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import type { saveNamesAction } from './actions.ts'
 import { listTexts, toListName } from './lists.ts'
 import type { catalogListsLoader } from './loader.ts'
@@ -15,7 +16,7 @@ export function NamesDialog() {
   const list = toListName(params.list)
   const items = useRouteLoaderData<typeof catalogListsLoader>('catalog-lists')?.[list]
   const item = items?.find((candidate) => String(candidate.id) === params.id)
-  const result = useActionData<typeof saveNamesAction>()
+  const result = useActionResult<typeof saveNamesAction>()
   const navigate = useNavigate()
   const close = () => void navigate('/catalog-lists')
 

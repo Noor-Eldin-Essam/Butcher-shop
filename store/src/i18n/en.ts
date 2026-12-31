@@ -12,6 +12,13 @@ export const en: Texts = {
   shownProducts: 'Products',
   perKilo: 'per kilo',
   soldOut: 'Sold out',
+  photo: 'Photo',
+  photos: 'Photos',
+  openPhotos: 'Enlarge photos of',
+  closePhotos: 'Close',
+  previousPhoto: 'Previous photo',
+  nextPhoto: 'Next photo',
+  of: 'of',
 
   loading: 'Loading…',
   loadErrorTitle: 'The page did not load',
@@ -100,6 +107,8 @@ export const en: Texts = {
   placingOrder: 'Placing your order…',
 
   orderNumber: 'Order',
+  earlierAttempt:
+    'An earlier attempt made this order, and we did not make a new one. Check the address and the payment below. What you changed after that is not in it: cancel and order again, or call the shop.',
   orderStatuses: {
     pending: 'Waiting for confirmation',
     confirmed: 'Confirmed',
@@ -130,6 +139,7 @@ export const en: Texts = {
   transferName: 'Name',
   transferAsk: 'Call the shop to know where to send it:',
   receipt: 'Transfer receipt',
+  openReceipt: 'Enlarge the receipt',
   receiptAdd: 'Send a screenshot of the transfer',
   receiptSending: 'Sending the picture…',
   receiptSent: 'We have your receipt. The shop will check it, and it is shown here once the money has arrived.',

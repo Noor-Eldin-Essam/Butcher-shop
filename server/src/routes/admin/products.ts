@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import type { ProductChanges } from '../../repositories/products.ts'
-import { removeProductImage, setProductImage } from '../../services/productImages.ts'
+import { addProductImage, removeProductImage, setMainImage } from '../../services/productImages.ts'
 import { addProduct, changeProduct, getAdminProduct, getAdminProducts } from '../../services/products.ts'
 import { getStockHistory, MANUAL_REASONS, recordStock } from '../../services/stock.ts'
 import { readImageFile } from '../imageFile.ts'
@@ -74,16 +74,22 @@ productRoutes.post('/:id/stock', async (req, res) => {
 })
 
 // Whether it really is an image is the service's decision
-productRoutes.put('/:id/image', readImageFile, async (req, res) => {
+productRoutes.post('/:id/images', readImageFile, async (req, res) => {
   const id = getId(req)
   const file: unknown = req.body
   if (!Buffer.isBuffer(file)) return sendInvalidRequest(res)
-  await setProductImage(id, file)
+  await addProductImage(id, file)
+  res.status(201).json({ product: await getAdminProduct(id) })
+})
+
+productRoutes.put('/:id/images/:name/main', async (req, res) => {
+  const id = getId(req)
+  await setMainImage(id, req.params.name)
   res.json({ product: await getAdminProduct(id) })
 })
 
-productRoutes.delete('/:id/image', async (req, res) => {
+productRoutes.delete('/:id/images/:name', async (req, res) => {
   const id = getId(req)
-  await removeProductImage(id)
+  await removeProductImage(id, req.params.name)
   res.json({ product: await getAdminProduct(id) })
 })

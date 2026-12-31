@@ -13,6 +13,13 @@ export const ar = {
   shownProducts: 'عدد الأصناف',
   perKilo: 'للكيلو',
   soldOut: 'خلص',
+  photo: 'صورة',
+  photos: 'الصور',
+  openPhotos: 'كبّر صور',
+  closePhotos: 'اقفل',
+  previousPhoto: 'الصورة اللي قبلها',
+  nextPhoto: 'الصورة اللي بعدها',
+  of: 'من',
 
   loading: 'بنحمّل…',
   loadErrorTitle: 'الصفحة ما فتحتش',
@@ -101,6 +108,8 @@ export const ar = {
   placingOrder: 'بنسجّل الأوردر…',
 
   orderNumber: 'أوردر رقم',
+  earlierAttempt:
+    'الأوردر ده اتسجّل من محاولة قبل كده، وما عملناش واحد جديد. راجع العنوان والدفع تحت. لو غيّرت حاجة بعدها، مش هتلاقيها هنا: الغي الأوردر واطلب تاني، أو كلّم المحل.',
   orderStatuses: {
     pending: 'مستني التأكيد',
     confirmed: 'اتأكد',
@@ -131,6 +140,7 @@ export const ar = {
   transferName: 'باسم',
   transferAsk: 'كلّم المحل يقولك تحوّل على إيه:',
   receipt: 'إيصال التحويل',
+  openReceipt: 'كبّر الإيصال',
   receiptAdd: 'ابعت سكرين شوت التحويل',
   receiptSending: 'بنبعت الصورة…',
   receiptSent: 'الإيصال وصلنا. المحل هيراجعه، وأول ما يتأكد إن الفلوس وصلت هيظهر هنا.',

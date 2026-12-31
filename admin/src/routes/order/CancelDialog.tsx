@@ -1,6 +1,6 @@
-import { useActionData } from 'react-router'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import { formatCount, formatPrice } from '../../i18n/numbers.ts'
 import type { cancelAction } from './actions.ts'
 import { hasNewReceipt } from './payment.ts'
@@ -8,7 +8,7 @@ import { useOrderDialog } from './useOrderDialog.ts'
 
 export function CancelDialog() {
   const { order, close } = useOrderDialog()
-  const result = useActionData<typeof cancelAction>()
+  const result = useActionResult<typeof cancelAction>()
 
   return (
     <Dialog title={`إلغاء أوردر ${formatCount(order.id)}`} onClose={close}>

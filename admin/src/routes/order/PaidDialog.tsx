@@ -1,13 +1,13 @@
-import { useActionData } from 'react-router'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import { formatPrice } from '../../i18n/numbers.ts'
 import type { paidAction } from './actions.ts'
 import { useOrderDialog } from './useOrderDialog.ts'
 
 export function PaidDialog() {
   const { order, close } = useOrderDialog()
-  const result = useActionData<typeof paidAction>()
+  const result = useActionResult<typeof paidAction>()
 
   return (
     <Dialog title="التحويل وصل؟" onClose={close}>

@@ -1,7 +1,8 @@
-import { useActionData, useLocation, useNavigate, useParams, useRouteLoaderData } from 'react-router'
+import { useLocation, useNavigate, useParams, useRouteLoaderData } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { Dialog } from '../../components/Dialog.tsx'
 import { DialogForm } from '../../components/DialogForm.tsx'
+import { useActionResult } from '../../hooks/useActionResult.ts'
 import type { resetPasswordAction } from './actions.ts'
 import { CUSTOMERS_ROUTE } from './routeId.ts'
 import type { customersLoader } from './loader.ts'
@@ -12,7 +13,7 @@ export function ResetPasswordDialog() {
   const { search } = useLocation()
   const customers = useRouteLoaderData<typeof customersLoader>(CUSTOMERS_ROUTE)?.customers
   const customer = customers?.find((candidate) => String(candidate.id) === id)
-  const result = useActionData<typeof resetPasswordAction>()
+  const result = useActionResult<typeof resetPasswordAction>()
   const navigate = useNavigate()
   const close = () => void navigate(`/customers${search}`)
 

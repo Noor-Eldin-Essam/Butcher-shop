@@ -60,9 +60,9 @@ export type NewOrder = {
   paymentMethod: string
 }
 
-export async function placeOrder(newOrder: NewOrder): Promise<Order> {
-  const { order } = (await request('/store/orders', { method: 'POST', body: newOrder })) as { order: Order }
-  return order
+/** Not new: an attempt before this one had made the order, and only its answer was lost. The order has those details. */
+export async function placeOrder(newOrder: NewOrder): Promise<{ order: Order; isNew: boolean }> {
+  return (await request('/store/orders', { method: 'POST', body: newOrder })) as { order: Order; isNew: boolean }
 }
 
 export async function getOrder(id: string, signal: AbortSignal): Promise<OrderDetails> {

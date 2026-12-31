@@ -114,8 +114,11 @@ function decideOrder(request: OrderRequest, delivery: Pick<NewOrder, 'contactNam
   }
 }
 
-/** Sending the same request id again returns the order it made the first time. */
-export async function placeOrder(request: OrderRequest): Promise<CustomerOrder> {
+/**
+ * Sending the same request id again returns the order it made the first time, whatever the details are now. `isNew` says
+ * which of the two it is, so the customer can be told that a new address or payment method is not in it.
+ */
+export async function placeOrder(request: OrderRequest): Promise<{ order: CustomerOrder; isNew: boolean }> {
   checkItems(request.items)
   const contactName = cleanName(request.contactName, MAX_NAME_LENGTH)
   const contactPhone = normalizePhone(request.contactPhone)
@@ -125,7 +128,8 @@ export async function placeOrder(request: OrderRequest): Promise<CustomerOrder> 
   const { userId, requestId, items } = request
   const productIds = items.map(({ productId }) => productId)
   const decide = decideOrder(request, { contactName, contactPhone, address })
-  return toCustomerOrder(await createOrder({ userId, requestId, productIds, maxSavedAddresses: MAX_SAVED_ADDRESSES }, decide))
+  const placed = await createOrder({ userId, requestId, productIds, maxSavedAddresses: MAX_SAVED_ADDRESSES }, decide)
+  return { order: toCustomerOrder(placed.order), isNew: placed.isNew }
 }
 
 /** `page` starts from 1. */
