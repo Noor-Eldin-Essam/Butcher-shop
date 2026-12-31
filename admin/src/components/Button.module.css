@@ -6,19 +6,31 @@
   min-block-size: 3rem;
   padding: var(--space-2) var(--space-6);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: calc(1.5 * var(--radius));
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s,
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .main {
   background: var(--color-stamp);
+  box-shadow: 0 0.25rem 0 var(--color-stamp-dark);
   color: var(--color-enamel);
 }
 
+/* A real key goes down when it is pressed */
+.main:active {
+  box-shadow: 0 0 0 var(--color-stamp-dark);
+  translate: 0 0.25rem;
+}
+
 .main:hover {
-  background: var(--color-stamp-dark);
+  background: color-mix(in srgb, var(--color-stamp) 88%, var(--color-enamel));
 }
 
 .quiet {
@@ -33,8 +45,13 @@
   border-color: var(--color-tile);
 }
 
+.quiet:active {
+  background: var(--color-porcelain);
+}
+
 .main:disabled {
   background: var(--color-steel);
+  box-shadow: none;
   cursor: progress;
 }
 

@@ -8,8 +8,8 @@ import styles from './OrderRow.module.css'
 
 export function OrderRow({ order }: { order: OrderSummary }) {
   return (
-    <li className={styles.row}>
-      <Link to={`/orders/${order.id}`} className={styles.link}>
+    <li className={styles.row} data-status={order.status}>
+      <Link viewTransition to={`/orders/${order.id}`} className={styles.link}>
         <span className={styles.title}>
           <strong>أوردر {formatCount(order.id)}</strong> · <bdi>{order.contactName}</bdi>
         </span>

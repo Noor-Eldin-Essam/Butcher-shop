@@ -3,8 +3,10 @@
   max-inline-size: 60rem;
   margin: 0;
   padding: 0;
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-enamel);
+  box-shadow: var(--shade-card);
+  animation: var(--animation-rise);
   list-style: none;
 }
 

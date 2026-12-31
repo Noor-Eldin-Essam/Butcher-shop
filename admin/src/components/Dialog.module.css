@@ -3,7 +3,7 @@
   max-block-size: calc(100dvh - 2 * var(--space-4));
   padding: var(--space-6);
   border: 0;
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-porcelain);
   color: var(--color-ink);
 }
@@ -11,8 +11,16 @@
 .dialog[open] {
   display: grid;
   gap: var(--space-6);
+  animation: var(--animation-rise);
 }
 
 .dialog::backdrop {
   background: color-mix(in srgb, var(--color-tile-dark) 70%, transparent);
+  animation: dim 0.25s;
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
 }

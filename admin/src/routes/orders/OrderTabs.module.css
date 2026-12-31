@@ -15,6 +15,9 @@
   background: var(--color-enamel);
   color: var(--color-ink);
   text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 
 .tabs a:hover {

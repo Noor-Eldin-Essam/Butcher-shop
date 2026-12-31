@@ -2,8 +2,10 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-6);
-  border-radius: calc(2 * var(--radius));
+  border-radius: var(--radius-card);
   background: var(--color-enamel);
+  box-shadow: var(--shade-card);
+  animation: var(--animation-rise);
 }
 
 .customer h3 {
