@@ -15,6 +15,12 @@ test('switching the language keeps the page, and switching back returns to it', 
   }
 })
 
+test('switching the language never leads to another site', () => {
+  for (const path of ['/en//example.com', '/en///example.com', '/en/\\example.com']) {
+    assert.equal(getOtherLanguagePath(path), '/example.com', path)
+  }
+})
+
 test('shows prices in pounds, with piasters only when there are some', () => {
   // The spaces and direction marks around the currency depend on the version of the language data
   const visible = (text: string) => text.replace(/[\s\p{Cf}]/gu, '')

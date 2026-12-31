@@ -8,7 +8,8 @@ export const getLanguage = (pathname: string): Language => (ENGLISH_PATH.test(pa
 /** The address of the same page in the other language. */
 export function getOtherLanguagePath(pathname: string): string {
   if (getLanguage(pathname) === 'ar') return pathname === '/' ? '/en' : `/en${pathname}`
-  return pathname.replace(ENGLISH_PATH, '') || '/'
+  // One slash only: a link to //example.com leaves the store
+  return pathname.replace(ENGLISH_PATH, '').replace(/^[\\/]*/, '/')
 }
 
 export const getHomePath = (language: Language) => (language === 'en' ? '/en' : '/')
