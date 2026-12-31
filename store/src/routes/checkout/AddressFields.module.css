@@ -1,0 +1,25 @@
+.address {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.address legend {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+}
+
+/* Short answers, so they fit beside each other on a phone too */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.hint {
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}

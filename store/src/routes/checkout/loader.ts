@@ -1,5 +1,6 @@
 import { redirect } from 'react-router'
 import type { LoaderFunctionArgs } from 'react-router'
+import { getSavedAddresses } from '../../api/addresses.ts'
 import { getCurrentUser } from '../../api/auth.ts'
 import { getCatalog } from '../../api/catalog.ts'
 import { getSettings } from '../../api/settings.ts'
@@ -24,6 +25,7 @@ export async function checkoutLoader({ request }: LoaderFunctionArgs) {
   if (lines.length === 0 || !settings.acceptingOrders || deliveryFee === null) {
     throw redirect(localizePath('/cart', getLanguage(new URL(request.url).pathname)))
   }
+  const savedAddresses = await getSavedAddresses(request.signal)
   const { hasDropped } = dropUnavailable(catalog.products)
   const itemsTotal = getItemsTotal(lines)
   return {
@@ -33,6 +35,7 @@ export async function checkoutLoader({ request }: LoaderFunctionArgs) {
     hasDropped,
     itemsTotal,
     deliveryFee,
+    savedAddresses,
     paymentMethods: settings.paymentMethods,
     draft: {
       requestId: getCart().requestId,

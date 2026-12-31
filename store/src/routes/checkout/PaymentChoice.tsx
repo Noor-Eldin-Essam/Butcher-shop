@@ -1,6 +1,6 @@
 import type { PaymentMethod } from '../../api/orders.ts'
 import { useLanguage } from '../../hooks/useLanguage.ts'
-import styles from './PaymentChoice.module.css'
+import styles from './Choice.module.css'
 
 export function PaymentChoice({ methods }: { methods: PaymentMethod[] }) {
   const { texts } = useLanguage()

@@ -6,6 +6,7 @@ import { emptyOrderedCart } from '../../cart/cartStore.ts'
 import { getLanguage, localizePath } from '../../i18n/language.ts'
 import { readText } from '../formData.ts'
 import { isLoggedOut, redirectToLogin } from '../requireLogin.ts'
+import { readAddress } from './addressChoice.ts'
 import type { OrderDraft } from './loader.ts'
 
 const SERVER_DOWN = 503
@@ -25,7 +26,7 @@ export async function checkoutAction({ request }: ActionFunctionArgs) {
       ...draft,
       contactName: readText(form, 'contactName'),
       contactPhone: readText(form, 'contactPhone'),
-      address: readText(form, 'address'),
+      address: readAddress(form),
       notes: readText(form, 'notes'),
       paymentMethod: readText(form, 'paymentMethod'),
     })
