@@ -16,6 +16,7 @@ const STATUS: Record<BusinessErrorCode, number> = {
   insufficient_stock: 409,
   list_changed: 409,
   invalid_image: 422,
+  too_many_images: 409,
   invalid_email: 400,
   invalid_phone: 400,
   invalid_wallet_number: 400,

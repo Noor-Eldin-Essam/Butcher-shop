@@ -28,7 +28,7 @@ export async function getStoreCatalog() {
       inStock: product.stockGrams >= MIN_ORDER_GRAMS,
       descriptionAr: product.descriptionAr,
       descriptionEn: product.descriptionEn,
-      imageUrl: product.imageUrl,
+      imageUrls: product.imageUrls,
     })),
   }
 }

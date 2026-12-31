@@ -35,13 +35,12 @@ export function updateProduct(id: number, changes: ProductChanges) {
   return translateErrors(prisma.product.update({ where: { id }, data: changes, include }))
 }
 
-/** Returns the old one. The row is locked, so of two changes at once, each one gets the image that it replaced. */
-export function replaceImageUrl(id: number, imageUrl: string | null): Promise<string | null> {
+/** The row is locked, so of two changes at once, the second one starts from what the first one left. */
+export function changeImageUrls(id: number, change: (urls: string[]) => string[]): Promise<void> {
   return prisma.$transaction(async (tx) => {
-    const [product] = await tx.$queryRaw<{ imageUrl: string | null }[]>`
-      SELECT image_url AS "imageUrl" FROM products WHERE id = ${id} FOR UPDATE`
+    const [product] = await tx.$queryRaw<{ imageUrls: string[] }[]>`
+      SELECT image_urls AS "imageUrls" FROM products WHERE id = ${id} FOR UPDATE`
     if (!product) throw new MissingRowError('Row not found')
-    await tx.product.update({ where: { id }, data: { imageUrl } })
-    return product.imageUrl
+    await tx.product.update({ where: { id }, data: { imageUrls: change(product.imageUrls) } })
   })
 }
