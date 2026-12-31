@@ -1,4 +1,5 @@
 import { request } from './client.ts'
+import type { PaymentMethod } from './orders.ts'
 
 export type StoreSettings = {
   acceptingOrders: boolean
@@ -7,7 +8,8 @@ export type StoreSettings = {
   deliveryAreaAr: string | null
   deliveryAreaEn: string | null
   contactPhone: string | null
-  canPayByTransfer: boolean
+  /** Cash, and the transfers that the shop has an account for */
+  paymentMethods: PaymentMethod[]
 }
 
 export async function getSettings(signal: AbortSignal): Promise<StoreSettings> {

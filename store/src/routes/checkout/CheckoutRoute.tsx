@@ -8,7 +8,7 @@ import type { checkoutLoader } from './loader.ts'
 import { OrderSummary } from './OrderSummary.tsx'
 
 export function CheckoutRoute() {
-  const { user, catalog, lines, hasDropped, itemsTotal, deliveryFee, canPayByTransfer, draft } =
+  const { user, catalog, lines, hasDropped, itemsTotal, deliveryFee, paymentMethods, draft } =
     useLoaderData<typeof checkoutLoader>()
   const result = useActionData<typeof checkoutAction>()
   const isSubmitting = useNavigation().formMethod !== undefined
@@ -31,7 +31,7 @@ export function CheckoutRoute() {
       <CheckoutForm
         user={user}
         draft={draft}
-        canPayByTransfer={canPayByTransfer}
+        paymentMethods={paymentMethods}
         error={isSubmitting ? undefined : error}
         errorProducts={errorProducts}
         isSubmitting={isSubmitting}

@@ -1,0 +1,52 @@
+.upload {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-steel-light);
+}
+
+.upload img {
+  max-inline-size: 100%;
+  max-block-size: 16rem;
+  border: 1px solid var(--color-steel-light);
+  border-radius: var(--radius);
+}
+
+.choose {
+  position: relative;
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius);
+  background: var(--color-stamp);
+  color: var(--color-enamel);
+  font-weight: 600;
+  line-height: 2rem;
+  cursor: pointer;
+}
+
+.choose:hover {
+  background: var(--color-stamp-dark);
+}
+
+.choose[aria-busy='true'] {
+  background: var(--color-steel);
+  cursor: progress;
+}
+
+.choose:focus-within {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* The label is what is seen and pressed. The field is still there for the keyboard and screen readers */
+.choose input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+}
+
+.hint {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}

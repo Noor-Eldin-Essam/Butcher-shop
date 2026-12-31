@@ -1,6 +1,6 @@
 import { request } from './client.ts'
 
-export type PaymentMethod = 'cash' | 'transfer'
+export type PaymentMethod = 'cash' | 'instapay' | 'wallet'
 export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'out_for_delivery' | 'delivered' | 'cancelled'
 
 export type OrderItem = {
@@ -28,6 +28,8 @@ export type Order = {
   paymentMethod: PaymentMethod
   /** When the money arrived */
   paidAt: string | null
+  /** When the customer sent a picture of the transfer */
+  receiptAt: string | null
   deliveryFee: number
   total: number
   items: OrderItem[]
@@ -66,3 +68,12 @@ export async function getOrders(page: number, signal: AbortSignal) {
 export async function cancelOrder(id: string): Promise<void> {
   await request(`/store/orders/${encodeURIComponent(id)}/cancel`, { method: 'POST' })
 }
+
+/** Takes the place of the receipt before it. */
+export async function sendReceipt(id: string, file: File): Promise<void> {
+  await request(`/store/orders/${encodeURIComponent(id)}/receipt`, { method: 'PUT', file })
+}
+
+/** The address changes with every new receipt, so the page never shows an old one. */
+export const getReceiptUrl = ({ id, receiptAt }: { id: number; receiptAt: string }) =>
+  `/api/store/orders/${id}/receipt?at=${encodeURIComponent(receiptAt)}`
