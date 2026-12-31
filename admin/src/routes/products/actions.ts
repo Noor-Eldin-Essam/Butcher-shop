@@ -58,7 +58,13 @@ export async function stockAction({ request, params }: ActionFunctionArgs) {
     const grams = parseUnits(readText(form, 'kilos'), GRAM_DECIMALS)
     if (!reason) throw new ApiError('unexpected')
     if (grams === null) throw new ApiError('invalid_weight')
-    await recordStock(Number(params.id), { reason, grams, note: readText(form, 'note') })
+    try {
+      await recordStock(Number(params.id), { reason, grams, note: readText(form, 'note') })
+    } catch (error) {
+      // The answer may be lost after the entry was saved, and recording it again would count the weight twice
+      if (error instanceof ApiError && error.code === 'unavailable') throw new ApiError('stock_unconfirmed')
+      throw error
+    }
     return '/products'
   })
 }

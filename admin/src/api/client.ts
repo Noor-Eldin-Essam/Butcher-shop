@@ -15,8 +15,11 @@ const SERVER_CODES = [
   'list_changed',
 ] as const
 
-/** `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know. */
-export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected'
+/**
+ * `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know.
+ * `stock_unconfirmed`: the server did not answer, so a stock entry may or may not be saved.
+ */
+export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unexpected' | 'stock_unconfirmed'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
