@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | [T01](T01-catalog-database.md) | أساس الداتابيز وجداول الكتالوج | `verified` | 2026-12-31 |
 | [T02](T02-admin-login.md) | دخول الأدمن | `verified` | 2026-12-31 |
-| [T03](T03-admin-catalog.md) | إدارة الكتالوج والستوك | `implemented` | 2026-12-31 |
+| [T03](T03-admin-catalog.md) | إدارة الكتالوج والستوك | `verified` | 2026-12-31 |
 | [T04](T04-store-catalog.md) | عرض الكتالوج في المتجر | `todo` | 2026-12-31 |
 | [T05](T05-product-images.md) | صور الأصناف | `todo` | 2026-12-31 |
 | [T06](T06-customer-accounts.md) | حساب العميل | `todo` | 2026-12-31 |
