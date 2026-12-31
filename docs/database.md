@@ -8,6 +8,7 @@ PostgreSQL 19. كل الجداول دي موجودة في الداتابيز.
 erDiagram
   users ||--o{ sessions : has
   users ||--o{ orders : places
+  users ||--o{ saved_addresses : has
   users |o--o{ stock_movements : records
   categories ||--o{ products : "combined in"
   variants ||--o{ products : "combined in"
@@ -52,6 +53,18 @@ erDiagram
     boolean is_active
   }
 
+  saved_addresses {
+    int id PK
+    int user_id FK
+    text area
+    text street
+    text building
+    text floor
+    text apartment
+    text landmark
+    timestamptz used_at
+  }
+
   products {
     int id PK
     int category_id FK "unique with variant_id"
@@ -84,7 +97,12 @@ erDiagram
     order_status status
     text contact_name
     text contact_phone
-    text address
+    text area "null in orders from before the address had parts"
+    text street
+    text building "null like area"
+    text floor
+    text apartment
+    text landmark
     text notes
     payment_method payment_method "cash | instapay | wallet"
     timestamptz paid_at "null until paid"
@@ -139,7 +157,7 @@ erDiagram
 
 | الدومين | الجداول |
 | --- | --- |
-| اليوزرز | `users`، `sessions` |
+| اليوزرز | `users`، `sessions`، `saved_addresses` |
 | المنتجات | `categories`، `variants`، `products` |
 | الستوك | `products.stock_grams`، `stock_movements` |
 | الأوردرات | `orders`، `order_items` |
@@ -161,6 +179,7 @@ erDiagram
 10. **`request_id` بيمنع الأوردر المكرر:** المتصفح بيولّده لكل محاولة طلب، و`UNIQUE (user_id, request_id)` بيخلّي الضغطتين أوردر واحد.
 11. **الدفع بـ `paid_at`:** فاضي يعني لسه ما اتدفعش. مفيش بوابة دفع، فمش محتاجين جدول مدفوعات.
 12. **الإعدادات صف واحد:** `shop_settings` عليه `CHECK (id = 1)`، وكل إعداد عمود له نوعه.
+13. **العنوان مقسّم ومنسوخ في الأوردر:** `saved_addresses` بتحفظ آخر 5 عناوين للعميل عشان يختار منها، والأوردر عليه نسخته، فما بيتغيرش بعدها.
 
 ## أسئلة مفتوحة
 
