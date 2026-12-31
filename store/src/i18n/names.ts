@@ -1,5 +1,6 @@
-import type { Catalog, CatalogItem, Product } from '../../api/catalog.ts'
-import type { Language } from '../../i18n/language.ts'
+import type { Catalog, CatalogItem, Product } from '../api/catalog.ts'
+import type { OrderItem } from '../api/orders.ts'
+import type { Language } from './language.ts'
 
 export const getName = (item: CatalogItem, language: Language) => (language === 'ar' ? item.nameAr : item.nameEn)
 
@@ -12,3 +13,7 @@ export function getProductNames({ categories, variants }: Catalog, product: Prod
   const category = nameOf(categories, product.category)
   return { category, full: `${category} ${nameOf(variants, product.variant)}` }
 }
+
+/** The name the product had when it was ordered. */
+export const getOrderItemName = (item: OrderItem, language: Language) =>
+  language === 'ar' ? `${item.categoryNameAr} ${item.variantNameAr}` : `${item.categoryNameEn} ${item.variantNameEn}`

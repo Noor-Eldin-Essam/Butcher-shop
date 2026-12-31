@@ -8,11 +8,18 @@ import { loginAction, logoutAction, registerAction } from './routes/account/acti
 import { guestLoader } from './routes/account/loader.ts'
 import { LoginRoute } from './routes/account/LoginRoute.tsx'
 import { RegisterRoute } from './routes/account/RegisterRoute.tsx'
+import { cartLoader } from './routes/cart/loader.ts'
+import { CartRoute } from './routes/cart/CartRoute.tsx'
 import { CatalogRoute } from './routes/catalog/CatalogRoute.tsx'
 import { catalogLoader } from './routes/catalog/loader.ts'
+import { checkoutAction, reloadUnlessServerDown } from './routes/checkout/action.ts'
+import { CheckoutRoute } from './routes/checkout/CheckoutRoute.tsx'
+import { checkoutLoader } from './routes/checkout/loader.ts'
 import { layoutLoader } from './routes/layout/loader.ts'
 import { StoreLayout } from './routes/layout/StoreLayout.tsx'
 import { NotFoundRoute } from './routes/not-found/NotFoundRoute.tsx'
+import { orderLoader } from './routes/order/loader.ts'
+import { OrderRoute } from './routes/order/OrderRoute.tsx'
 import { reloadUnlessFiltering } from './routes/shouldReload.ts'
 
 /** The same page twice: "/login" and "/en/login". */
@@ -46,6 +53,14 @@ export const router = createBrowserRouter([
               { path: 'en', element: null },
             ],
           },
+          ...inBothLanguages('cart', { element: <CartRoute />, loader: cartLoader }),
+          ...inBothLanguages('checkout', {
+            element: <CheckoutRoute />,
+            loader: checkoutLoader,
+            action: checkoutAction,
+            shouldRevalidate: reloadUnlessServerDown,
+          }),
+          ...inBothLanguages('orders/:id', { element: <OrderRoute />, loader: orderLoader }),
           ...inBothLanguages('login', { element: <LoginRoute />, loader: guestLoader, action: loginAction }),
           ...inBothLanguages('register', { element: <RegisterRoute />, loader: guestLoader, action: registerAction }),
           { path: 'logout', loader: () => redirect(getHomePath('ar')), action: logoutAction },

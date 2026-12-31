@@ -12,9 +12,11 @@ export function AccountMenu({ user }: { user: User | null }) {
 
   if (!user) {
     return (
-      <Link className={styles.button} to={loginPath}>
-        {texts.logIn}
-      </Link>
+      <div className={styles.account}>
+        <Link className={styles.accountButton} to={loginPath}>
+          {texts.logIn}
+        </Link>
+      </div>
     )
   }
   return (
@@ -22,7 +24,7 @@ export function AccountMenu({ user }: { user: User | null }) {
       <span className={styles.greeting}>
         {texts.loggedInAs} <bdi>{user.name}</bdi>
       </span>
-      <button type="submit" className={styles.button}>
+      <button type="submit" className={styles.accountButton}>
         {texts.logOut}
       </button>
     </Form>

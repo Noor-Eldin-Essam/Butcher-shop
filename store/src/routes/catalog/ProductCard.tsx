@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Price } from '../../components/Price.tsx'
 import { useLanguage } from '../../hooks/useLanguage.ts'
 import styles from './ProductCard.module.css'
@@ -10,9 +11,12 @@ type ProductCardProps = {
   description: string | null
   pricePerKg: number
   inStock: boolean
+  /** Under the price, such as the way to order it */
+  children?: ReactNode
 }
 
-export function ProductCard({ name, stampText, imageUrl, description, pricePerKg, inStock }: ProductCardProps) {
+export function ProductCard(props: ProductCardProps) {
+  const { name, stampText, imageUrl, description, pricePerKg, inStock, children } = props
   const { texts } = useLanguage()
 
   return (
@@ -25,6 +29,7 @@ export function ProductCard({ name, stampText, imageUrl, description, pricePerKg
         {description && <p className={styles.description}>{description}</p>}
         <div className={styles.price}>
           <Price piastersPerKilo={pricePerKg} />
+          {children}
         </div>
       </div>
       {!inStock && <strong className={styles.soldOut}>{texts.soldOut}</strong>}

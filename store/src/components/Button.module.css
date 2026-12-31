@@ -1,4 +1,6 @@
-.button {
+.button,
+.quiet {
+  display: inline-block;
   min-block-size: 3rem;
   padding: var(--space-2) var(--space-6);
   border: 0;
@@ -6,7 +8,20 @@
   background: var(--color-stamp);
   color: var(--color-enamel);
   font-weight: 600;
+  line-height: 2rem;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.quiet {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-tile);
+  color: var(--color-tile);
+}
+
+.quiet:hover {
+  background: var(--color-porcelain);
 }
 
 .button:hover {

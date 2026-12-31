@@ -1,0 +1,6 @@
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border-inline-start: 4px solid var(--color-tile);
+  background: var(--color-enamel);
+}

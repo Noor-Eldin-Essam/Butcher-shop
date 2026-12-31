@@ -1,0 +1,25 @@
+.delivery {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: calc(2 * var(--radius));
+  background: var(--color-enamel);
+}
+
+.delivery dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.delivery dt {
+  color: var(--color-steel);
+  font-size: var(--text-small);
+}
+
+/* The address keeps the lines it was written in */
+.delivery dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

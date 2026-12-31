@@ -1,6 +1,6 @@
 import type { CatalogItem } from '../../api/catalog.ts'
 import { useLanguage } from '../../hooks/useLanguage.ts'
-import { getName } from './names.ts'
+import { getName } from '../../i18n/names.ts'
 import styles from './FilterGroup.module.css'
 
 type FilterGroupProps = {

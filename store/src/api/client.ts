@@ -7,6 +7,15 @@ const SERVER_CODES = [
   'invalid_phone',
   'invalid_password',
   'email_taken',
+  'not_found',
+  'invalid_address',
+  'too_many_items',
+  'orders_closed',
+  'payment_unavailable',
+  'product_unavailable',
+  'insufficient_stock',
+  'price_changed',
+  'too_many_pending',
 ] as const
 
 /** `unavailable`: the server did not answer or failed. `unexpected`: it refused for a reason the app does not know. */
@@ -14,19 +23,22 @@ export type ApiErrorCode = (typeof SERVER_CODES)[number] | 'unavailable' | 'unex
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
+  /** The products it is about, when it is about some of them */
+  readonly productIds: number[]
 
-  constructor(code: ApiErrorCode) {
+  constructor(code: ApiErrorCode, productIds: number[] = []) {
     super(code)
     this.name = 'ApiError'
     this.code = code
+    this.productIds = productIds
   }
 }
 
-async function readErrorCode(response: Response): Promise<ApiErrorCode> {
-  if (response.status >= 500) return 'unavailable'
+async function readError(response: Response): Promise<ApiError> {
+  if (response.status >= 500) return new ApiError('unavailable')
   const body: unknown = await response.json().catch(() => null)
-  const code = typeof body === 'object' && body !== null && 'error' in body ? body.error : null
-  return SERVER_CODES.find((known) => known === code) ?? 'unexpected'
+  const { error, productIds } = (typeof body === 'object' && body !== null ? body : {}) as { error?: unknown; productIds?: number[] }
+  return new ApiError(SERVER_CODES.find((known) => known === error) ?? 'unexpected', productIds)
 }
 
 type RequestOptions = { method?: 'POST'; body?: unknown; signal?: AbortSignal }
@@ -43,6 +55,6 @@ export async function request(path: string, { method, body, signal }: RequestOpt
   } catch {
     throw new ApiError('unavailable')
   }
-  if (!response.ok) throw new ApiError(await readErrorCode(response))
+  if (!response.ok) throw await readError(response)
   return response.status === 204 ? null : response.json()
 }

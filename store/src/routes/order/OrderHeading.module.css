@@ -1,0 +1,18 @@
+.heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.heading time {
+  color: var(--color-steel);
+}
+
+.status {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border-radius: 99rem;
+  background: var(--color-tile);
+  color: var(--color-enamel);
+  font-weight: 600;
+}
