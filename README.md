@@ -60,7 +60,7 @@ npm run typecheck
 
 ### إعداد أول مرة
 
-المطلوب: VPS عليه Docker template، وبورت 80 و 443 مفتوحين ومش مستخدمين من برنامج غير Traefik.
+المطلوب: خطة VPS (KVM) من Hostinger عليها Docker template، وبورت 80 و 443 مفتوحين ومش مستخدمين من برنامج غير Traefik.
 
 1. اعمل API key من https://hpanel.hostinger.com/profile/api وخزّنه (الأمر هيطلب منك تلصقه):
 
@@ -80,8 +80,7 @@ npm run typecheck
    gh variable set HOSTINGER_VM_ID --body 123456
    ```
 
-4. الـ images لازم تبقى عامة (public) عشان الـ VPS يقدر ينزّلها. لو مش عامة: من صفحة كل package على GitHub، ثم Package settings، ثم Change visibility.
-5. شغّل النشر:
+4. شغّل النشر:
 
    ```bash
    gh workflow run deploy.yml
